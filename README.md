@@ -1,9 +1,11 @@
 # influxdb3-skills
 
-Agent skills that help AI coding agents work with [InfluxDB 3 Core](https://docs.influxdata.com/influxdb3/core/), [InfluxDB 3 Enterprise](https://docs.influxdata.com/influxdb3/enterprise/), and [InfluxDB 3 Cloud](https://docs.influxdata.com/influxdb3/cloud/).
-The skills cover application code, database and token management, Processing Engine plugins, and troubleshooting, with coverage that varies by product.
+Write, query, and manage your data in InfluxDB 3.
+Generate application code that connects to InfluxDB 3 Core, Enterprise, or Cloud, writes line protocol, and runs SQL and InfluxQL queries.
+Design schemas, manage databases and tokens, and troubleshoot connection, write, and query errors.
+On Core and Enterprise, build, install, and test Processing Engine plugins: Python code that runs inside the database.
 
-For InfluxDB 3 Cloud, the `influxdb3` skill uses Enterprise guidance for writes, queries, and tokens only where the InfluxDB 3 Cloud docs confirm it.
+For InfluxDB 3 Cloud, the `influxdb3` skill covers writes, queries, and tokens.
 The self-hosted installation and Processing Engine plugin guidance below applies to InfluxDB 3 Core and InfluxDB 3 Enterprise.
 
 ## Install
@@ -134,6 +136,41 @@ Generated code covers Python, JavaScript and TypeScript, Go, Java, C#, and raw H
   A key passed as a trigger argument is readable through the system tables, so the agent recommends a key for that plugin alone.
 
 Both skills cover all three trigger types on single-node deployments.
+
+## What the plugin runs, sends, and fetches
+
+The plugin contains only instructions, reference pages, and example code.
+It has no hooks, MCP servers, or executables, so it runs nothing on its own and collects no telemetry.
+The `scripts/` and `evals/` folders are for developing the plugin. Your agent doesn't load them.
+
+Your agent runs commands only when a task calls for them and your agent's permission settings allow it.
+The skills direct it to these destinations:
+
+- **Your InfluxDB 3 instance:** commands and generated code connect to the host in `INFLUXDB_HOST`.
+  They send your token from an environment variable, such as `INFLUXDB_TOKEN`, along with the data you write and the queries you run.
+- **InfluxData documentation:**
+  - Pages on `docs.influxdata.com`, including the LLM-friendly `llms-full.txt` files.
+  - The InfluxDB Documentation MCP server at `https://influxdb-docs.mcp.kapa.ai`, if you connect it.
+    It receives your agent's documentation searches.
+- **InfluxDB 3 installation,** when you ask to install a server:
+  - The install script from `www.influxdata.com`. The script installs the latest release.
+  - The `influxdb` Docker images from Docker Hub.
+- **Client libraries,** when your agent sets up a project: InfluxDB 3 client packages and `dotenv` packages from PyPI, npm, Go modules, Maven Central, or NuGet.
+- **Processing Engine plugins on InfluxDB 3 Core and InfluxDB 3 Enterprise:**
+  - `influxdb3 install package` installs Python packages from PyPI into the server's environment.
+  - A `gh:` plugin path makes the server fetch plugin code from [`influxdata/influxdb3_plugins`](https://github.com/influxdata/influxdb3_plugins) on GitHub, or from the repository set with `--plugin-repo`.
+  - Plugin code runs inside the server without a sandbox.
+    The skill tells your agent to verify package names and to read third-party plugin code before deploying it.
+
+InfluxDB 3 Core and InfluxDB 3 Enterprise servers that you start also contact InfluxData on their own:
+
+- **Usage telemetry:** by default, the server uploads operational metrics to InfluxData once per hour.
+  The metrics include CPU and memory use, write and query counts, and instance information.
+  They don't include your data or your queries.
+  To opt out, start the server with `--disable-telemetry-upload`.
+  For details, see [Telemetry](https://docs.influxdata.com/influxdb3/core/reference/telemetry/).
+- **License activation:** on first start, InfluxDB 3 Enterprise sends the license email you provide to InfluxData.
+  The skill asks you for the email before your agent starts the server.
 
 ## What the skills don't cover
 

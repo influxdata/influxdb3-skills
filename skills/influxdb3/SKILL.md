@@ -12,7 +12,7 @@ description: >-
   product, it identifies the product and routes to its docs. For Processing
   Engine plugin code, use influxdb3-plugins.
 metadata:
-  version: "0.7.3"
+  version: "0.7.4"
   docs_checked: "2026-10-24"
   docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"
   live_verified: "2026-10-24"
@@ -28,7 +28,7 @@ Application code in Python, JavaScript/TypeScript, Go, Java, C#, and raw HTTP, p
 | Product | Coverage |
 |---|---|
 | InfluxDB 3 Core, InfluxDB 3 Enterprise | Full guidance. |
-| InfluxDB 3 Cloud (hosted InfluxDB 3 Enterprise) | Enterprise guidance for writes, queries, and tokens, only where the InfluxDB 3 Cloud docs confirm it. |
+| InfluxDB 3 Cloud (hosted InfluxDB 3 Enterprise) | Writes, queries, and tokens, using the Enterprise guidance. |
 | InfluxDB Cloud Serverless, InfluxDB Cloud Dedicated, InfluxDB Clustered | Not covered. They have no `/api/v3` endpoints, and their tokens and databases work differently. Give only a link to the product's docs from [`references/doc-urls.md`](references/doc-urls.md): no steps, commands, UI paths, or endpoints from this skill or from memory. |
 
 **Use the full product name.**
