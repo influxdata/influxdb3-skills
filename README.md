@@ -5,7 +5,7 @@ Generate application code that connects to InfluxDB 3 Core, Enterprise, or Cloud
 Design schemas, manage databases and tokens, and troubleshoot connection, write, and query errors.
 On Core and Enterprise, build, install, and test Processing Engine plugins: Python code that runs inside the database.
 
-For InfluxDB 3 Cloud, the `influxdb3` skill covers writes, queries, and tokens.
+For InfluxDB 3 Cloud, the `influxdb3` skill uses Enterprise guidance for writes, queries, and tokens only where the InfluxDB 3 Cloud docs confirm it.
 The self-hosted installation and Processing Engine plugin guidance below applies to InfluxDB 3 Core and InfluxDB 3 Enterprise.
 
 ## Install

@@ -28,13 +28,48 @@ Application code in Python, JavaScript/TypeScript, Go, Java, C#, and raw HTTP, p
 | Product | Coverage |
 |---|---|
 | InfluxDB 3 Core, InfluxDB 3 Enterprise | Full guidance. |
-| InfluxDB 3 Cloud (hosted InfluxDB 3 Enterprise) | Writes, queries, and tokens, using the Enterprise guidance. |
+| InfluxDB 3 Cloud (hosted InfluxDB 3 Enterprise) | Enterprise guidance for writes, queries, and tokens, only where the InfluxDB 3 Cloud docs confirm it. |
 | InfluxDB Cloud Serverless, InfluxDB Cloud Dedicated, InfluxDB Clustered | Not covered. They have no `/api/v3` endpoints, and their tokens and databases work differently. Give only a link to the product's docs from [`references/doc-urls.md`](references/doc-urls.md): no steps, commands, UI paths, or endpoints from this skill or from memory. |
 
-**Use the full product name.**
+### Identify the product
+
+Identify the product before you write SQL, commands, or endpoints for a host.
 "Cloud" or "InfluxDB Cloud" alone can mean InfluxDB 3 Cloud, InfluxDB Cloud Serverless, InfluxDB Cloud Dedicated, or InfluxDB Cloud (TSM).
-If the developer doesn't name the product, identify it from the host or `/ping` ([§3](#3-flavor-detection)), and ask only when no signal matches.
-When you ask, give token or setup steps only for InfluxDB 3 Cloud, and only a docs link for each other candidate.
+**Use the full product name.**
+
+1. If the developer names the product in full, use that product.
+2. Otherwise, identify the product from the host or `/ping`.
+   Use the first signal in the table that matches.
+3. If no signal matches, ask which product the developer uses.
+   After the question, give token or setup steps only for InfluxDB 3 Cloud, and only a docs link for each other candidate.
+4. Route each product this skill doesn't cover to its docs, as the coverage table and [Other InfluxDB products](#other-influxdb-products) describe.
+   Give no InfluxDB 3 commands or SQL for it.
+
+The signals come from the docs' [InfluxDB version detector](https://docs.influxdata.com/influxdb3/core/admin/identify-version/):
+
+| Signal | Product | This skill |
+|---|---|---|
+| Host ends in `enterprise.influxdb.io` | InfluxDB 3 Cloud (hosted Enterprise, not a self-hosted server) | Covered; confirm token steps in the InfluxDB 3 Cloud docs |
+| Host ends in `a.influxdb.io` | InfluxDB Cloud Dedicated | Route to its docs |
+| Host is `us-east-1-1.aws.cloud2.influxdata.com` or `eu-central-1-1.aws.cloud2.influxdata.com` | InfluxDB Cloud Serverless | Route to its docs |
+| Host is in any other `cloud2.influxdata.com` region | InfluxDB Cloud (TSM) | Route to its docs |
+| Host contains `influxcloud.net` | InfluxDB Cloud 1 | Route to its docs |
+| `/ping` returns `x-influxdb-version: influxqlbridged-development` | InfluxDB Clustered | Route to its docs |
+| `/ping` returns `x-influxdb-version` starting with `1.` or `2.` | InfluxDB OSS v1 or v2, or InfluxDB Enterprise v1 (which also sends `x-influxdb-build: Enterprise`) | Route to its docs |
+| `/ping` returns `x-influxdb-version` starting with `3.` | InfluxDB 3 Core or Enterprise | Covered; tell them apart below |
+
+Port `8181` suggests InfluxDB 3 Core or Enterprise.
+Port `8086` suggests InfluxDB OSS v1 or v2.
+Flux rules out InfluxDB 3.
+
+To tell Core from Enterprise:
+
+1. `GET <host>/ping` with `Authorization: Bearer $INFLUXDB_TOKEN`.
+2. Check the `x-influxdb-build` header for `Enterprise` or `Core` (case-insensitive substring).
+3. If the header is absent, probe `GET /api/v3/configure/retention_period` (404 means Core, 403 means Enterprise).
+4. Otherwise, ask which product the developer uses.
+
+Detection code with every branch: [`references/flavor-detection.md`](references/flavor-detection.md). Product differences: [`references/flavors.md`](references/flavors.md).
 
 ### Other InfluxDB products
 
@@ -53,18 +88,18 @@ Their APIs, query languages, and tokens differ from InfluxDB 3, so answer from t
 | Flux | https://docs.influxdata.com/flux/v0/llms-full.txt |
 | InfluxDB Cloud 1 | None. Use the MCP server or https://docs.influxdata.com/llms.txt. |
 
-## 1.5. No instance yet
+## 2. No instance yet
 
-If no InfluxDB 3 server is running, even if the binary is installed, help the developer start one before [§2](#2-setup-checklist).
+If no InfluxDB 3 server is running, even if the binary is installed, help the developer start one before [§3](#3-setup-checklist).
 Install steps: [`references/installing.md`](references/installing.md). Before any start command, get these right:
 
 - **Enterprise needs a license.** Without `--license-email` and `--license-type` (or `--license-file`), a non-interactive `serve` fails. Use `you@example.com` and `home` as placeholders, and ask for the real values before you run it.
 - **Pick the object store.** `--object-store` is required and has no default (3.2.1+). Use `file` with `--data-dir` for local work. `memory` is RAM-only and unsafe for sustained writes or restarts.
 
 For InfluxDB 3 Cloud, the developer signs up at https://www.influxdata.com/products/influxdb-overview/ and creates the account themselves.
-Continue with [§2](#2-setup-checklist) after they have credentials.
+Continue with [§3](#3-setup-checklist) after they have credentials.
 
-## 2. Setup checklist
+## 3. Setup checklist
 
 > **Whenever you write application code, give these prerequisites as setup steps in the same reply as the code.**
 
@@ -86,40 +121,11 @@ The developer may remove the check.
 Do the items in order. On InfluxDB 3 Cloud, create the database and a scoped token as its docs describe.
 Commands for each step: [`references/connecting.md`](references/connecting.md).
 
-## 3. Flavor detection
-
-Identify the product before you write SQL, commands, or endpoints for a host.
-Use the first signal that matches, from the docs' [InfluxDB version detector](https://docs.influxdata.com/influxdb3/core/admin/identify-version/):
-
-| Signal | Product | This skill |
-|---|---|---|
-| Host ends in `enterprise.influxdb.io` | InfluxDB 3 Cloud (hosted Enterprise, not a self-hosted server) | Covered; confirm token steps in the InfluxDB 3 Cloud docs |
-| Host ends in `a.influxdb.io` | InfluxDB Cloud Dedicated | Route to its docs |
-| Host is `us-east-1-1.aws.cloud2.influxdata.com` or `eu-central-1-1.aws.cloud2.influxdata.com` | InfluxDB Cloud Serverless | Route to its docs |
-| Host is in any other `cloud2.influxdata.com` region | InfluxDB Cloud (TSM) | Route to its docs |
-| Host contains `influxcloud.net` | InfluxDB Cloud 1 | Route to its docs |
-| `/ping` returns `x-influxdb-version: influxqlbridged-development` | InfluxDB Clustered | Route to its docs |
-| `/ping` returns `x-influxdb-version` starting with `1.` or `2.` | InfluxDB OSS v1 or v2, or InfluxDB Enterprise v1 (which also sends `x-influxdb-build: Enterprise`) | Route to its docs |
-| `/ping` returns `x-influxdb-version` starting with `3.` | InfluxDB 3 Core or Enterprise | Covered; tell them apart below |
-
-Port `8181` suggests InfluxDB 3 Core or Enterprise, and port `8086` suggests InfluxDB OSS v1 or v2.
-Flux rules out InfluxDB 3.
-Route each product this skill doesn't cover to its docs ([§1](#1-scope)), with no InfluxDB 3 commands or SQL.
-
-Then tell Core from Enterprise:
-
-1. `GET <host>/ping` with `Authorization: Bearer $INFLUXDB_TOKEN`.
-2. Check the `x-influxdb-build` header for `Enterprise` or `Core` (case-insensitive substring).
-3. If the header is absent, probe `GET /api/v3/configure/retention_period` (404 means Core, 403 means Enterprise).
-4. Otherwise, ask which product the developer uses.
-
-Detection code with every branch: [`references/flavor-detection.md`](references/flavor-detection.md). Product differences: [`references/flavors.md`](references/flavors.md).
-
 ## 4. Connecting and authenticating
 
 - **Follow the token rules in [§11](#11-tokens).** Generated application code reads `INFLUXDB_TOKEN`.
 - **Add `.env` to `.gitignore` before you create a `.env`.** If the developer wants to skip or defer that, warn that one commit of `.env` publishes the token, then follow their choice.
-- **Mock data instead of a live instance:** explain that a stub won't catch auth, database, or schema errors, and offer to diagnose the connection (`/ping`, [§2](#2-setup-checklist)). If they still want the stub, build it and label it as fake.
+- **Mock data instead of a live instance:** explain that a stub won't catch auth, database, or schema errors, and offer to diagnose the connection (`/ping`, [§3](#3-setup-checklist)). If they still want the stub, build it and label it as fake.
 
 | Language | Read |
 |---|---|
@@ -134,7 +140,7 @@ Env var rules and `.env` loaders for each language: [`references/connecting.md`]
 
 ## 5. Writing data
 
-- **Check that the database exists before the first write** ([§2](#2-setup-checklist)).
+- **Check that the database exists before the first write** ([§3](#3-setup-checklist)).
 - **Write line protocol,** the only format InfluxDB 3 ingests. Build it from untrusted values as [§13](#13-untrusted-input) describes.
 - **Batch writes:** up to 10,000 lines or 10 MB per request, with a timed flush (for example, every second) for live streams.
 - **Write the event's own timestamp.** Without one, the server assigns its receive time, so a retried write lands as a second point. With one, the retry merges into the first point; it doesn't reliably replace it.
@@ -196,8 +202,8 @@ Add at most one line of guidance, and end there: setup steps, tuning procedures,
 
 - Creating and deleting databases and changing retention require an **admin token**; check that it's set before you generate provisioning code.
 - **Give the application its own token for writes, even in a demo** ([§11](#11-tokens)).
-- Confirm these APIs in the InfluxDB 3 Cloud docs, and detect the product first in scripts that span products ([§3](#3-flavor-detection)).
-- Database names follow the naming rules in [§7](#7-schema-design), and auto-create applies ([§2](#2-setup-checklist)).
+- Confirm these APIs in the InfluxDB 3 Cloud docs, and detect the product first in scripts that span products ([§1](#identify-the-product)).
+- Database names follow the naming rules in [§7](#7-schema-design), and auto-create applies ([§3](#3-setup-checklist)).
 
 | Goal | Read |
 |---|---|

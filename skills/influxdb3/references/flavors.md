@@ -2,7 +2,7 @@
 
 This skill covers InfluxDB 3 Core, InfluxDB 3 Enterprise, and InfluxDB 3 Cloud.
 InfluxDB 3 Cloud is hosted InfluxDB 3 Enterprise.
-It uses Enterprise's API and token model.
+It uses Enterprise's API and token model where the InfluxDB 3 Cloud docs confirm it.
 Most code is portable across Core and Enterprise when host and token come from env vars.
 This reference covers the cases where they differ.
 
