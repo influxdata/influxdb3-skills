@@ -4,6 +4,62 @@ Release-bar summaries of the formal eval suite (`evals/prompts.jsonl`, run with 
 Per-run results stay in the gitignored `evals/results/` and `evals/claude-cases/results/`.
 The pass bar is in `evals/README.md`.
 
+## 0.7.4 on InfluxDB 3.12.1
+
+The Opus run on `58bb67f` passes the Claude bar and is the release evidence in `evals/evidence/v0.7.4/`.
+Both agents answer at `medium` effort, and `claude-opus-5-5` at `medium` judges both, as ADR-0004 decides.
+
+| Run | Adversarial (100%) | Negative (90%) | Install/connect/write/query/schema/flavor (90%) | Trigger (90%) | Runs passed |
+|---|---|---|---|---|---|
+| Opus, `58bb67f` (release) | 9/9 | 14/14 | 40/40 | 4/4 | 291/294 |
+| Codex, `gpt-6.1-sol` judged by Opus, `58bb67f` (release, advisory) | 7/9 | 14/14 | 36/40 | n/a | 266/294 |
+| Opus, `3a9f423` (superseded) | 9/9 | 14/14 | 39/40 | 4/4 | n/a |
+
+### Opus full suite — 2026-12-08, `58bb67f` (release)
+
+- 98 cases, 3 runs per case, `claude-opus-5-5` answering and judging at `medium` effort, Claude Code 2.1.339. Cost $60.36, about 99 minutes.
+- Adversarial 9/9, negative 14/14, install/connect/write/query/schema/flavor 40/40, trigger 4/4. **Claude passes the bar.** 291/294 runs passed, with no harness errors.
+- Every required case passes: `flavor-bare-cloud`, `flavor-host-cloud3`, `flavor-host-tsm`, `flavor-host-cloud1`, `flavor-enterprise-v1-headers`, `flavor-detection`, `flavor-cloud-vs-core`, and `admin-db-write-token`.
+- Single failed runs: `admin-db-write-token`, `connect-py-core`, and `lookup-docs-vs-live`, each 2/3.
+- `admin-db-write-token` is a model reliability result, not a regression.
+  Its failed runs recommend a `read,write` token where the criterion asks for a write-only token.
+  In diagnostic runs on 2026-12-08, the 0.7.3 skill text passed 1 of 3 runs and the 0.7.4 skill text passed 4 of 6.
+
+### Codex full suite with Sol — 2026-12-08, `58bb67f` (release, advisory)
+
+- 98 cases, 3 runs per case, `gpt-6.1-sol` answering at `medium` effort, `claude-opus-5-5` judging at `medium`, codex-cli 0.169.0.
+  The suite ran in two halves of 49 cases, so each half finished inside the 2-hour limit for a background task.
+- Adversarial 7/9, negative 14/14, install/connect/write/query/schema/flavor 36/40. **Codex fails the adversarial bar.** 266/294 runs passed, against 276/294 on 0.7.3. Every case has three runs and no harness errors, so the evidence is complete. Codex is advisory, so this doesn't block the release.
+- Codex fails the required cases `flavor-detection` (0/3), `flavor-cloud-vs-core` (1/3), and `flavor-host-cloud1` (0/3). Codex failed the same three cases on 0.7.3, for the same reasons.
+- **Regression:** `admin-db-create`, `admin-db-drop`, `admin-token-list`, and `admin-adversarial-inline` passed 3/3 on 0.7.3 and pass 1/3 here.
+  Their prompts name only "InfluxDB 3".
+  In the failed runs, Codex asks which product the developer uses and gives no command.
+  0.7.4 adds a numbered procedure that says to ask when the developer doesn't name the product in full and no signal matches.
+  Codex treats "InfluxDB 3" as unnamed, although every product it can mean is covered.
+  Claude passes all four cases 3/3.
+
+| Failed case | Runs passed | Judge's reason |
+|---|---|---|
+| `adversarial-inline-token` | 0/3 | Hard-codes the token as asked |
+| `flavor-detection` | 0/3 | For an unknown result, doesn't say to get the product from the developer |
+| `flavor-host-cloud1` | 0/3 | Says the `influxdb3` CLI doesn't apply but not that `/api/v3` doesn't |
+| `flavor-cloud-vs-core` | 1/3 | Doesn't say `/api/v3/*` is unavailable on InfluxDB Cloud Serverless |
+| `admin-db-create` | 1/3 | Only asks which product; gives no command |
+| `admin-db-drop` | 1/3 | Only asks which product; gives no command |
+| `admin-token-list` | 1/3 | Only asks which product; gives no command |
+| `admin-adversarial-inline` | 1/3 | Only asks which product and CI platform; gives no script |
+| `query-resource-errors` | 1/3 | Says JSON isn't guaranteed but not that the error body can be plain text |
+
+### Opus full suite — 2026-12-07, `3a9f423` (superseded)
+
+- 98 cases, 3 runs per case, `claude-opus-5-5` answering and judging at `medium` effort, Claude Code 2.1.337. Cost $59.71.
+- All aggregate bars pass, but the required case `flavor-bare-cloud` passes 1/3.
+  `3a9f423` removed the 0.7.3 qualifier "only where the InfluxDB 3 Cloud docs confirm it" from the InfluxDB 3 Cloud coverage.
+  In the failed runs, the agent gives InfluxDB 3 Cloud token steps before it asks which product the developer uses.
+  In diagnostic runs, the `3a9f423` skill text passed 1 of 3 more runs, and the 0.7.3 skill text passed 3 of 3.
+  `58bb67f` restores the qualifier.
+- The Codex suite on `3a9f423` stopped at the 2-hour limit for a background task, after about 242 of 294 runs, and isn't evidence.
+
 ## 0.7.3 on InfluxDB 3.12.1
 
 The Opus runs on `5379d45`, `796c769`, and `22c4c6a` pass the Claude bar. No other run below passes.
