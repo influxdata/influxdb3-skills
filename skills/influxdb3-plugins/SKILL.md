@@ -11,7 +11,7 @@ description: >-
   system.processing_engine_logs. For external apps that connect to
   InfluxDB 3, use influxdb3 instead.
 metadata:
-  version: "0.7.3"
+  version: "0.7.4"
   docs_checked: "2026-10-24"
   docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"
   live_verified: "2026-11-06"

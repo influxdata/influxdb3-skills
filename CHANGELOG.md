@@ -6,6 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Claim IDs (`claim-YYYYMMDD-NNNN`) refer to InfluxData's internal verification ledger. They aren't publicly resolvable and need no action.
 
+## [0.7.4] — 2026-12-08
+
+This release prepares the plugin for the Claude plugin directory.
+The plugin `name` stays `influxdb3-skills`.
+
+### Added
+
+- `.claude-plugin/icon.png`: the InfluxData cubo icon for the Claude plugin directory listing, set as `icon` in `.claude-plugin/plugin.json`.
+- `displayName` "InfluxDB 3" in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`. The plugin `name` stays `influxdb3-skills`, so existing installs and references keep working.
+- `documentationUrl`, `supportUrl`, and `privacyPolicyUrl` in `.claude-plugin/plugin.json` for the Claude plugin directory listing.
+- `author.url` (`https://www.influxdata.com`) in `plugin.json` and `.claude-plugin/plugin.json`.
+- README section "What the plugin runs, sends, and fetches" lists every destination the skills direct an agent to and what InfluxDB 3 servers send to InfluxData, for the Claude plugin directory scan.
+
+### Changed
+
+- The `influxdb3` skill identifies the product in §1, under the coverage table.
+  Product identification was §3, after the setup checklist.
+  A numbered procedure now says when to use the named product, when to use the host or `/ping` signals, and when to ask.
+  "No instance yet" moves from §1.5 to §2, and the setup checklist moves from §2 to §3.
+- The InfluxDB 3 Cloud coverage keeps the 0.7.3 qualifier: Enterprise guidance applies only where the InfluxDB 3 Cloud docs confirm it.
+  Without the qualifier, agents gave InfluxDB 3 Cloud token steps before they asked which product the developer uses.
+  On Opus, `flavor-bare-cloud` passed 2 of 6 runs without the qualifier and 6 of 6 with it.
+- The plugin description in `plugin.json`, `.claude-plugin/plugin.json`, and `.claude-plugin/marketplace.json` is a short tagline that fits the Claude plugin directory list.
+- The README opens with the listing description that the Claude plugin directory displays.
+
 ## [0.7.3] — 2026-11-13
 
 Both skills move from InfluxDB 3 Core and Enterprise 3.11.5 to 3.12.1.

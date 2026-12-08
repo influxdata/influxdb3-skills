@@ -8,8 +8,9 @@
   "plugins": [
     {
       "name": "influxdb3-skills",
+      "displayName": "InfluxDB 3",
       "source": "./",
-      "description": "Agent skills for InfluxDB 3: write correct application code (connect, write, query, schema design), develop, install, and test Processing Engine plugins, manage databases and tokens, and troubleshoot InfluxDB 3 Core and InfluxDB 3 Enterprise, with routing to the docs for other InfluxDB products.",
+      "description": "Write, query, and manage your data in InfluxDB 3",
       "homepage": "https://github.com/influxdata/influxdb3-skills"
     }
   ]
