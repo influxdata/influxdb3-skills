@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { checkPluginFolder, codeOutsideFences, PLUGIN_DIR } from './check-plugin-folder.mjs';
+import { checkPluginFolder, markdownProblems, PLUGIN_DIR } from './check-plugin-folder.mjs';
 
 const manifest = { name: 'influxdb3-skills', version: '1.0.0', description: 'd', license: 'MIT' };
 const readme = `${'word '.repeat(40)}\n`;
@@ -63,6 +63,10 @@ test('non-image files over 500 KiB fail', (t) => {
 });
 
 test('fenced code, list continuations and tables are not code outside fences', () => {
-  assert.deepEqual(codeOutsideFences('- item\n    continued\n\n| curl | x |\n\n```py\nimport os\n```\n'), []);
-  assert.deepEqual(codeOutsideFences('Text\n\n    indented\n'), [3]);
+  assert.deepEqual(markdownProblems('- item\n    continued\n\n| curl | x |\n\n```py\nimport os\n```\n'), []);
+  assert.deepEqual(markdownProblems('Text\n\n    indented\n'), [[3, 'code outside a fenced code block']]);
+  assert.deepEqual(markdownProblems('```\nx\n```\n\n```sh\n$ ls\n```\n'), [
+    [1, 'fenced code block names no language'],
+    [6, 'shell prompt ($) in a shell block'],
+  ]);
 });

@@ -128,7 +128,7 @@ influxdb3 delete database --host "$INFLUXDB_HOST" --token "$INFLUXDB_ADMIN_TOKEN
 
 **What you'll see:**
 
-```
+```json
 {"error":"partial write of line protocol occurred","data":[{"error_message":"...","line_number":347,"original_line":"sensor,host=server01 temp 70.0 ..."}]}
 ```
 

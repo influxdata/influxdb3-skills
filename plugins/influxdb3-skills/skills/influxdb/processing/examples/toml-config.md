@@ -62,7 +62,7 @@ influxdb3 query --host "$INFLUXDB_HOST" \
 
 You should see a row whose message looks like:
 
-```
+```text
 [demo-trigger] threshold=75 (int); warn_above=70, alert_above=90
 ```
 

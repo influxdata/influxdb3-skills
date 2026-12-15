@@ -4,13 +4,13 @@
 
 Line protocol is a plain-text format: one line per point. Format:
 
-```
+```text
 <measurement>,<tag_key>=<tag_value>[,…] <field_key>=<field_value>[,…] [<timestamp>]
 ```
 
 Example with Unix-second precision (`precision=second` on the v3 HTTP endpoint):
 
-```
+```text
 sensor,host=server01,region=us-west temperature=72.4,humidity=45.1 1714400000
 ```
 

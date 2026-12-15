@@ -27,7 +27,7 @@ python diagnose.py
 
 ## Output
 
-```
+```text
 InfluxDB 3 diagnostic — health report
 ==================================================
 host: http://localhost:8181

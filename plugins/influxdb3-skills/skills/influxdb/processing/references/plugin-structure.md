@@ -6,7 +6,7 @@ A plugin is a Python module — either a single `.py` file or a directory with `
 
 The simplest shape. One `.py` file with the entry-point at module level.
 
-```
+```text
 plugins-dir/
 └── my_plugin.py    # contains process_writes / process_scheduled_call / process_request
 ```
@@ -38,7 +38,7 @@ influxdb3 create trigger \
 
 A directory with an `__init__.py` containing the entry-point. Supporting modules live alongside.
 
-```
+```text
 plugins-dir/
 └── my_alert/
     ├── __init__.py       # contains the entry-point function (process_writes / etc.)
@@ -113,7 +113,7 @@ See the [plugin library's TOML configuration](https://docs.influxdata.com/influx
 
 The InfluxData house style for the official plugin library is:
 
-```
+```text
 <plugin_base>_config_<trigger_type>.toml
 ```
 

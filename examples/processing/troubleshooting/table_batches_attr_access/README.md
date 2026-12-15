@@ -4,7 +4,7 @@
 
 Your WAL plugin's logs show:
 
-```
+```text
 AttributeError: 'dict' object has no attribute 'rows'
 ```
 

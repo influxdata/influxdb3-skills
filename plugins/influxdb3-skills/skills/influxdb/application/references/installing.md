@@ -85,7 +85,7 @@ For package steps, link the [Core install page](https://docs.influxdata.com/infl
 
 This file doesn't cover these methods step by step:
 
-- **Linux DEB / RPM packages** (`apt-get install influxdb3-core` or `influxdb3-enterprise`). Settings live in `/etc/influxdb3/influxdb3-<core|enterprise>.conf` (TOML), which the package presets with `object-store`, `data-dir`, `plugin-dir` and `node-id`.
+- **Linux DEB / RPM packages** (`sudo apt-get install influxdb3-core` or `influxdb3-enterprise` on DEB systems, `sudo yum install influxdb3-core` or `influxdb3-enterprise` on RPM systems). Set up the InfluxData repository and signing key first, as [Linux DEB or RPM](https://docs.influxdata.com/influxdb3/core/install/#linux-deb-or-rpm) describes. Settings live in `/etc/influxdb3/influxdb3-<core|enterprise>.conf` (TOML), which the package presets with `object-store`, `data-dir`, `plugin-dir` and `node-id`.
 - **Binary archives** for Linux (AMD64, ARM64) and macOS (Apple silicon) are tarballs. The Windows AMD64 download is a ZIP file.
 - **Docker Compose**, and Kubernetes for Enterprise.
 

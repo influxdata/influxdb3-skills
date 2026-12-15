@@ -4,6 +4,7 @@
 //
 // The directory accepts Markdown, text, JSON, YAML and a few image types, with
 // code only inside fenced code blocks, and at most 500 KiB of non-image files.
+// Every fence names a language, and shell blocks hold no `$ ` prompts.
 // Example code and tooling live outside the plugin folder.
 //
 //   node scripts/check-plugin-folder.mjs [root]
@@ -19,22 +20,34 @@ const MAX_TEXT_BYTES = 500 * 1024;
 const SHARED_FIELDS = ['name', 'version', 'description', 'author', 'homepage', 'repository', 'license'];
 // A paragraph line that starts like a command or a program is code outside a fence.
 const CODE_LINE = /^(#!|\$ |(curl|influxdb3|docker|pip|pip3|sudo|npm|python3?|uv|uvx) |(import|from) [\w.]+|def \w+\(|(SELECT|INSERT|CREATE|DELETE|UPDATE) )/;
-const FENCE = /^\s*(```|~~~)/;
+const FENCE = /^\s*(```|~~~)(.*)$/;
+const SHELL = new Set(['sh', 'bash', 'shell', 'zsh']);
 
-export function codeOutsideFences(text) {
-  const lines = [];
-  let fenced = false;
+// Return [line, problem] pairs for code outside a fence, a fence that names no
+// language, and a shell prompt inside a shell block.
+export function markdownProblems(text) {
+  const problems = [];
+  let fence = null;
   let previousBlank = true;
   text.split('\n').forEach((line, i) => {
-    if (FENCE.test(line)) {
-      fenced = !fenced;
+    const marker = FENCE.exec(line);
+    if (marker) {
+      if (fence === null) {
+        fence = marker[2].trim();
+        if (!fence) problems.push([i + 1, 'fenced code block names no language']);
+      } else {
+        fence = null;
+      }
       previousBlank = false;
       return;
     }
-    if (!fenced && (CODE_LINE.test(line) || (previousBlank && /^( {4}|\t)\S/.test(line)))) lines.push(i + 1);
+    if (fence === null && (CODE_LINE.test(line) || (previousBlank && /^( {4}|\t)\S/.test(line)))) {
+      problems.push([i + 1, 'code outside a fenced code block']);
+    }
+    if (SHELL.has(fence) && /^\s*\$ /.test(line)) problems.push([i + 1, 'shell prompt ($) in a shell block']);
     previousBlank = line.trim() === '';
   });
-  return lines;
+  return problems;
 }
 
 export function checkPluginFolder(root) {
@@ -57,7 +70,7 @@ export function checkPluginFolder(root) {
     if (bytes.includes(0) || !Buffer.from(text, 'utf8').equals(bytes)) failures.push(`${file}: save as UTF-8 text with no NUL bytes`);
     if (text.startsWith('#!')) failures.push(`${file}: starts with #!`);
     if (ext === '.md') {
-      for (const line of codeOutsideFences(text)) failures.push(`${file}:${line}: code outside a fenced code block`);
+      for (const [line, problem] of markdownProblems(text)) failures.push(`${file}:${line}: ${problem}`);
     }
   }
   if (textBytes > MAX_TEXT_BYTES) failures.push(`${PLUGIN_DIR}: non-image files total ${textBytes} bytes, over ${MAX_TEXT_BYTES}`);

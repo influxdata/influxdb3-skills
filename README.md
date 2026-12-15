@@ -90,7 +90,7 @@ Generated code covers Python, JavaScript and TypeScript, Go, Java, C#, and raw H
 
 ### Application and administration
 
-- **Get InfluxDB 3 running:** installs InfluxDB 3 Core and InfluxDB 3 Enterprise with the official script or Docker, creates the operator token, and checks the server with `/ping`.
+- **Get InfluxDB 3 running:** installs InfluxDB 3 Core and InfluxDB 3 Enterprise with the official script, Docker, or DEB and RPM packages, creates the operator token, and checks the server with `/ping`.
   This helps if you don't have a server yet.
 - **Connect and authenticate:** reads the host, token, and database from environment variables, never inlines a token, and checks that `.gitignore` covers `.env`.
 - **Detect InfluxDB 3 Core or InfluxDB 3 Enterprise:** probes `/ping` and reads the `x-influxdb-build` and `x-influxdb-version` response headers.

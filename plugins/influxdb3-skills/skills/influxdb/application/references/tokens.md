@@ -110,7 +110,7 @@ Format: `<resource_type>:<resource_names>:<actions>` where:
 
 Examples:
 
-```
+```text
 db:sensors:read,write       Full access to one DB
 db:sensors:read             Read-only access to one DB
 db:sensors,metrics:read     Read-only across two DBs

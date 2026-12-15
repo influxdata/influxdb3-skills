@@ -16,6 +16,7 @@ The plugin moves to `plugins/influxdb3-skills/`, so installers copy only the plu
 - Each example the skill links to is now a Markdown page in the skill, with its code in fenced blocks. A check keeps each page identical to the tested files.
 - The skill no longer links to the HTTP admin lifecycle, the schema example, or the `HEAD /ping` and `table_batches` troubleshooting examples. Agents didn't open them in the 0.8.0 evals, and the references carry the same rules.
 - Manual installs copy the directories under `plugins/influxdb3-skills/skills/`.
+- The skill names all four install methods: the official script, Docker, DEB packages, and RPM packages. It adds the RPM `yum install` command and links the docs for repository and signing key setup.
 
 ## [0.8.0] — 2026-12-15
 

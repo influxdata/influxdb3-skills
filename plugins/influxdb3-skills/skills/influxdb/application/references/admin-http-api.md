@@ -14,7 +14,7 @@ Core and Enterprise share the basic database routes below. For edition-specific 
 
 ### List databases
 
-```
+```http
 GET /api/v3/configure/database?format=json
 Authorization: Bearer <admin-token>
 ```
@@ -30,7 +30,7 @@ Authorization: Bearer <admin-token>
 
 ### Create database
 
-```
+```http
 POST /api/v3/configure/database
 Authorization: Bearer <admin-token>
 Content-Type: application/json
@@ -42,7 +42,7 @@ Content-Type: application/json
 
 ### Delete database
 
-```
+```http
 DELETE /api/v3/configure/database?db=<name>
 Authorization: Bearer <admin-token>
 ```
@@ -68,7 +68,7 @@ influxdb3 update database --host "$INFLUXDB_HOST" --database "$INFLUXDB_DATABASE
 
 ### Create resource (scoped) token
 
-```
+```http
 POST /api/v3/enterprise/configure/token
 Authorization: Bearer <admin-token>
 Content-Type: application/json
@@ -111,7 +111,7 @@ On Enterprise 3.12.3, token creation succeeds with or without the top-level `"ty
 Same on Core and Enterprise.
 Authenticate with an existing operator or named admin token.
 
-```
+```http
 POST /api/v3/configure/token/named_admin
 Authorization: Bearer <admin-token>
 Content-Type: application/json
@@ -129,7 +129,7 @@ It creates the operator token (`_admin`) at server bootstrap (Core/Enterprise) �
 
 ### Regenerate the operator token
 
-```
+```http
 POST /api/v3/configure/token/admin/regenerate
 Authorization: Bearer <admin-token>
 ```
@@ -138,7 +138,7 @@ Regenerating deactivates the previous operator token. On self-hosted Core and En
 
 ### Delete token (resource and admin tokens)
 
-```
+```http
 DELETE /api/v3/configure/token?token_name=<name>
 Authorization: Bearer <admin-token>
 ```
@@ -149,7 +149,7 @@ For named admin and resource tokens, success returns 200 with an empty body. An 
 
 Use `influxdb3 show tokens` or query `system.tokens` in the `_internal` database through the SQL endpoint:
 
-```
+```http
 POST /api/v3/query_sql
 Authorization: Bearer <admin-token>
 Content-Type: application/json
@@ -159,7 +159,7 @@ Content-Type: application/json
 
 To filter by a specific token name, **bind the name as a parameter — never string-concatenate it into `q`.** Token names are user-chosen, so an interpolated name is a SQL-injection vector ([`references/querying.md` → "Parameterize user input"](querying.md#parameterize-user-input--always)):
 
-```
+```json
 {"db": "_internal",
  "q": "SELECT name FROM system.tokens WHERE name = $name",
  "params": {"name": "my-app-token"}}

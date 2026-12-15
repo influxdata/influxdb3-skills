@@ -57,7 +57,7 @@ Their APIs, query languages, and tokens differ from InfluxDB 3, so answer from t
 ## 2. No instance yet
 
 If no InfluxDB 3 server is running, even if the binary is installed, help the developer start one before [§3](#3-setup-checklist).
-Install steps: [`references/installing.md`](references/installing.md). Before any start command, get these right:
+Install methods are the official script, Docker, DEB packages, and RPM packages. Install steps: [`references/installing.md`](references/installing.md). Before any start command, get these right:
 
 - **Enterprise needs a license.** For a new noninteractive trial or home activation, supply `--license-email` and `--license-type`. A valid license in the cluster’s object store lets the server restart without those flags. Use `you@example.com` and `home` as placeholders, and ask for the real values before you run it.
 - **Pick the object store.** For a persistent local instance, choose `--object-store file` and set `--data-dir` to the intended location. `memory` is RAM-only and unsafe for sustained writes or restarts.

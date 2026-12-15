@@ -15,7 +15,7 @@ Two subcommands (HTTP request plugins are tested via real triggers):
 
 ### `influxdb3 test wal_plugin`
 
-```
+```text
 influxdb3 test wal_plugin [OPTIONS] --database <DATABASE> <FILENAME>
 ```
 
