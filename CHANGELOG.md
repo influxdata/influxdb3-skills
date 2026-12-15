@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Claim IDs (`claim-YYYYMMDD-NNNN`) refer to InfluxData's internal verification ledger. They aren't publicly resolvable and need no action.
 
+## [0.9.0] — Unreleased
+
+The plugin moves to `plugins/influxdb3-skills/`, so installers copy only the plugin and not the repository's tooling.
+
+### Changed
+
+- The plugin ships only Markdown, JSON, YAML, and images. Runnable example code moved to `examples/` in the repository, where CI still runs it. The skill's guidance and references already carried each example's rules, so the skill no longer links to the examples.
+- For an unclear symptom, the skill lists the basic checks in order instead of pointing to the diagnostic script.
+- Manual installs copy the directories under `plugins/influxdb3-skills/skills/`.
+
 ## [0.8.0] — 2026-12-15
 
 One `influxdb` skill replaces the 0.7.4 `influxdb3` and `influxdb3-plugins` skills. After upgrading, use `influxdb3-skills:influxdb`.

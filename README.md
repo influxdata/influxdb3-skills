@@ -40,11 +40,12 @@ Start a new thread so Codex loads the skills.
 
 ### Other agents
 
-The root `plugin.json` follows the [Agent Plugins](https://agent-plugins.org) format,
-so clients that support Agent Plugins can install the repository as a plugin.
+The plugin is in [`plugins/influxdb3-skills/`](plugins/influxdb3-skills/).
+Its `plugin.json` follows the [Agent Plugins](https://agent-plugins.org) format,
+so clients that support Agent Plugins can install that folder as a plugin.
 
 To install the skills into any agent that reads Agent Skills,
-copy the directories under `skills/` to the location where your agent reads skills.
+copy the directories under `plugins/influxdb3-skills/skills/` to the location where your agent reads skills.
 
 If you need a self-hosted database, ask your agent to help install InfluxDB 3 Core or InfluxDB 3 Enterprise.
 For a hosted database, follow the [InfluxDB 3 Cloud getting started guide](https://docs.influxdata.com/influxdb3/cloud/get-started/).
@@ -136,9 +137,9 @@ Both skills cover all three trigger types on single-node deployments.
 
 ## What the plugin runs, sends, and fetches
 
-The plugin contains only instructions, reference pages, and example code.
-It has no hooks, MCP servers, or executables, so it runs nothing on its own and collects no telemetry.
-The `scripts/` and `evals/` folders are for developing the plugin. Your agent doesn't load them.
+The plugin contains only instructions and reference pages.
+It has no hooks, MCP servers, scripts, or executables, so it runs nothing on its own and collects no telemetry.
+Installers copy only [`plugins/influxdb3-skills/`](plugins/influxdb3-skills/). The `examples/`, `scripts/`, and `evals/` folders are for developing the plugin, and your agent doesn't load them.
 
 Your agent runs commands only when a task calls for them and your agent's permission settings allow it.
 The skills direct it to these destinations:
@@ -199,7 +200,10 @@ Release history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Contributing
 
-1. Edit the relevant `SKILL.md`, `references/`, or `examples/` file.
+1. Edit the relevant `SKILL.md` or reference page under `plugins/influxdb3-skills/skills/`.
+   The plugin folder ships only Markdown, JSON, YAML, and images, with code inside fenced code blocks.
+   `scripts/check-plugin-folder.mjs` enforces this.
+   Runnable examples live in [`examples/`](examples/), outside the plugin, and CI runs them.
    Follow the evidence rules in [`docs/publishing.md`](docs/publishing.md).
 2. Use full product names, never "Cloud" alone, and keep skill text agent-neutral.
 3. Run the checks in [`TESTING.md`](TESTING.md) for your change.

@@ -1,7 +1,7 @@
 // One subject session per trial, driven turn by turn.
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
-import { claudePermissionSettings, PLUGIN } from './isolation.mjs';
+import { claudePermissionSettings, PLUGIN, PLUGIN_DIR } from './isolation.mjs';
 import { parseClaudeEvents, parseCodexEvents } from './telemetry.mjs';
 
 const TURN_TIMEOUT_MS = 10 * 60 * 1000;
@@ -25,7 +25,7 @@ export function claudeCommand(trial, { model, effort }) {
   return ['sandbox-exec', ['-f', trial.sandboxProfile, 'claude', '-p',
     '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose',
     '--model', model, '--effort', effort,
-    ...(trial.artifactDir ? ['--plugin-dir', trial.artifactDir, '--add-dir', trial.artifactDir] : []),
+    ...(trial.artifactDir ? ['--plugin-dir', join(trial.artifactDir, PLUGIN_DIR), '--add-dir', trial.artifactDir] : []),
     '--setting-sources', '', '--strict-mcp-config', '--no-session-persistence',
     '--settings', JSON.stringify(claudePermissionSettings()),
     '--tools', tools, '--allowedTools', tools, '--max-turns', '20']];

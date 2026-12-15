@@ -3,7 +3,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, appendFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { exportArtifact } from './isolation.mjs';
+import { exportArtifact, PLUGIN_DIR } from './isolation.mjs';
 import { basename, join, resolve, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { uncitedLiveVerified } from './changelog-claims.mjs';
@@ -19,6 +19,10 @@ function changesSince(base) {
   git('rev-parse', '--verify', `${base}^{commit}`);
   return git('diff', '--no-renames', '--name-only', `${base}...HEAD`).split('\n').filter(Boolean);
 }
+
+// Releases before 0.9.0 kept the plugin at the repository root.
+const pluginPath = (ref, path) => (git('ls-tree', '--name-only', ref, '--', `${PLUGIN_DIR}/${path}`) ? `${PLUGIN_DIR}/${path}` : path);
+const skillPath = (p) => p.startsWith(`${PLUGIN_DIR}/skills/`) || p.startsWith('skills/');
 
 const atBase = (base, path) => git('ls-tree', '--name-only', base, '--', path) === path;
 const showAtBase = (base, path) => execFileSync('git', ['show', `${base}:${path}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -93,15 +97,15 @@ function carriedCasesNeedingRerun(prompts, carriedPrompts, carriedRuns, fresh) {
 }
 
 function verify(base, changed) {
-  const version = JSON.parse(readFileSync('plugin.json', 'utf8')).version;
+  const version = JSON.parse(readFileSync(`${PLUGIN_DIR}/plugin.json`, 'utf8')).version;
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('invalid package version');
   const dir = `evals/evidence/v${version}`;
-  if (git('status', '--porcelain', '--untracked-files=all', '--', 'skills', 'evals/prompts.jsonl', 'plugin.json', dir)) {
+  if (git('status', '--porcelain', '--untracked-files=all', '--', PLUGIN_DIR, 'evals/prompts.jsonl', dir)) {
     throw new Error('commit final skills, prompts, package version, and evidence before release verification');
   }
   if (base) {
-    const oldVersion = JSON.parse(git('show', `${base}:plugin.json`)).version;
-    const skillChange = changed.some((p) => p.startsWith('skills/') || p === 'evals/prompts.jsonl');
+    const oldVersion = JSON.parse(git('show', `${base}:${pluginPath(base, 'plugin.json')}`)).version;
+    const skillChange = changed.some((p) => skillPath(p) || p === 'evals/prompts.jsonl');
     if (skillChange && oldVersion === version) throw new Error('skill-changing merges require a new shared package version');
   }
   const uncited = uncitedLiveVerified(readFileSync('CHANGELOG.md', 'utf8'), version);
@@ -111,7 +115,7 @@ function verify(base, changed) {
   }
   const manifest = JSON.parse(readFileSync(`${dir}/manifest.json`, 'utf8'));
   if (manifest.release !== `v${version}`) throw new Error('manifest release does not match package version');
-  for (const [key, path] of [['skills_tree', 'skills'], ['prompts_blob', 'evals/prompts.jsonl']]) {
+  for (const [key, path] of [['skills_tree', `${PLUGIN_DIR}/skills`], ['prompts_blob', 'evals/prompts.jsonl']]) {
     if (manifest[key] !== git('rev-parse', `HEAD:${path}`)) throw new Error(`manifest ${key} must match the full hash at HEAD`);
   }
   if (!Array.isArray(manifest.required_cases) || manifest.required_cases.some((id) => typeof id !== 'string') ||
@@ -167,7 +171,7 @@ function verify(base, changed) {
         if (typeof from !== 'string' || !/^[0-9a-f]{40}$/.test(from) || spawnSync('git', ['cat-file', '-e', `${from}^{commit}`]).status !== 0) {
           throw new Error(`${entry.file}: carried_from must be the full hash of a commit in this repository`);
         }
-        if (entry.skills_tree !== git('rev-parse', `${from}:skills`) || entry.prompts_blob !== git('rev-parse', `${from}:evals/prompts.jsonl`)) {
+        if (entry.skills_tree !== git('rev-parse', `${from}:${pluginPath(from, 'skills')}`) || entry.prompts_blob !== git('rev-parse', `${from}:evals/prompts.jsonl`)) {
           throw new Error(`${entry.file}: carried evidence hashes do not match ${from}`);
         }
         // A squash or rebase merge drops the release branch's commits, so a tag keeps the carried commit verifiable on main.
@@ -237,13 +241,13 @@ try {
   }
   const changed = changesSince(base);
   immutableEvidence(base, changed);
-  const skillChange = changed.some((p) => p.startsWith('skills/') || p === 'evals/prompts.jsonl');
+  const skillChange = changed.some((p) => skillPath(p) || p === 'evals/prompts.jsonl');
   if (mode === 'verify') {
     verify(base, changed);
   } else {
     if (mode !== 'plan') throw new Error('Usage: node evals/check-release.mjs <plan|verify> [--base <ref>] [--release]');
     const run = !base || release || skillChange;
-    const metadata = readFileSync('skills/influxdb/SKILL.md', 'utf8');
+    const metadata = readFileSync(`${PLUGIN_DIR}/skills/influxdb/SKILL.md`, 'utf8');
     const version = metadata.match(/docs_checked_against: "influxdb3-core ([0-9]+\.[0-9]+\.[0-9]+),/i)?.[1];
     if (run && !version) throw new Error('missing exact Core version in docs_checked_against');
     console.log(JSON.stringify({ run, version, skill_change: skillChange }));

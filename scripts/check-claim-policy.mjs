@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Enforce where claim IDs and ledger paths may appear in tracked files.
 //
-// Runtime text (skills/**) states a fact with its edition and version. It never
+// Runtime text (plugins/**) states a fact with its edition and version. It never
 // carries a claim ID or a ledger path. Maintainer records (CHANGELOG, docs/,
 // eval evidence, PR templates) may cite claim IDs, but no tracked file may
 // name a path inside docs-tooling's research tree.
@@ -21,7 +21,7 @@ const failures = [];
 for (const file of files) {
   const text = readFileSync(file, 'utf8');
   if (text.includes('\0')) continue;
-  const runtime = file.startsWith('skills/');
+  const runtime = file.startsWith('plugins/');
   text.split('\n').forEach((line, i) => {
     if (runtime && CLAIM_ID.test(line)) failures.push(`${file}:${i + 1}: claim ID in runtime text`);
     if (RESEARCH_PATH.test(line)) failures.push(`${file}:${i + 1}: docs-tooling research path`);
@@ -33,5 +33,5 @@ if (failures.length) {
   console.error('\nRuntime text states facts with edition and version, with no claim IDs. Cite IDs only in CHANGELOG, docs/, or eval evidence. Never name research/ paths.');
   process.exitCode = 1;
 } else {
-  console.log('Claim policy: no claim IDs in skills/** and no research paths in tracked files.');
+  console.log('Claim policy: no claim IDs in plugins/** and no research paths in tracked files.');
 }

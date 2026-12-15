@@ -526,18 +526,18 @@ test('working-tree artifacts include candidate files and exclude ignored or dele
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const git = (...args) => assert.equal(spawnSync('git', args, { cwd: root }).status, 0);
   git('init', '--quiet');
-  mkdirSync(join(root, 'skills'));
+  mkdirSync(join(root, 'plugins/influxdb3-skills/skills'), { recursive: true });
   writeFileSync(join(root, '.gitignore'), '*.pyc\n');
-  writeFileSync(join(root, 'skills', 'deleted.md'), 'old');
+  writeFileSync(join(root, 'plugins/influxdb3-skills/skills', 'deleted.md'), 'old');
   git('add', '.');
-  rmSync(join(root, 'skills', 'deleted.md'));
-  writeFileSync(join(root, 'skills', 'new.md'), 'candidate');
-  writeFileSync(join(root, 'skills', 'compiled.pyc'), 'local cache');
+  rmSync(join(root, 'plugins/influxdb3-skills/skills', 'deleted.md'));
+  writeFileSync(join(root, 'plugins/influxdb3-skills/skills', 'new.md'), 'candidate');
+  writeFileSync(join(root, 'plugins/influxdb3-skills/skills', 'compiled.pyc'), 'local cache');
   const destination = join(root, 'artifact');
   exportArtifact(root, destination);
-  assert.equal(readFileSync(join(destination, 'skills', 'new.md'), 'utf8'), 'candidate');
-  assert.equal(existsSync(join(destination, 'skills', 'compiled.pyc')), false);
-  assert.equal(existsSync(join(destination, 'skills', 'deleted.md')), false);
+  assert.equal(readFileSync(join(destination, 'plugins/influxdb3-skills/skills', 'new.md'), 'utf8'), 'candidate');
+  assert.equal(existsSync(join(destination, 'plugins/influxdb3-skills/skills', 'compiled.pyc')), false);
+  assert.equal(existsSync(join(destination, 'plugins/influxdb3-skills/skills', 'deleted.md')), false);
 });
 
 test('database target checks distinguish literal names and defer complex procedures', () => {

@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+// Fail when the plugin folder holds anything the Claude plugin directory refuses
+// from an organization that isn't Verified, or when the manifests disagree.
+//
+// The directory accepts Markdown, text, JSON, YAML and a few image types, with
+// code only inside fenced code blocks, and at most 500 KiB of non-image files.
+// Example code and tooling live outside the plugin folder.
+//
+//   node scripts/check-plugin-folder.mjs [root]
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { basename, extname, join, resolve } from 'node:path';
+
+export const PLUGIN_DIR = 'plugins/influxdb3-skills';
+const TEXT = new Set(['.md', '.txt', '.json', '.yaml', '.yml']);
+const IMAGES = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico']);
+const RESERVED = new Set(['claude.md', 'claude.local.md', 'agents.md']);
+const MAX_TEXT_BYTES = 500 * 1024;
+const SHARED_FIELDS = ['name', 'version', 'description', 'author', 'homepage', 'repository', 'license'];
+// A paragraph line that starts like a command or a program is code outside a fence.
+const CODE_LINE = /^(#!|\$ |(curl|influxdb3|docker|pip|pip3|sudo|npm|python3?|uv|uvx) |(import|from) [\w.]+|def \w+\(|(SELECT|INSERT|CREATE|DELETE|UPDATE) )/;
+const FENCE = /^\s*(```|~~~)/;
+
+export function codeOutsideFences(text) {
+  const lines = [];
+  let fenced = false;
+  let previousBlank = true;
+  text.split('\n').forEach((line, i) => {
+    if (FENCE.test(line)) {
+      fenced = !fenced;
+      previousBlank = false;
+      return;
+    }
+    if (!fenced && (CODE_LINE.test(line) || (previousBlank && /^( {4}|\t)\S/.test(line)))) lines.push(i + 1);
+    previousBlank = line.trim() === '';
+  });
+  return lines;
+}
+
+export function checkPluginFolder(root) {
+  const failures = [];
+  const files = execFileSync('git', ['-C', root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', PLUGIN_DIR],
+    { encoding: 'utf8' }).split('\0').filter(Boolean);
+  if (!files.length) return [`${PLUGIN_DIR} has no files`];
+  let textBytes = 0;
+  for (const file of files) {
+    const bytes = readFileSync(join(root, file));
+    const ext = extname(file).toLowerCase();
+    if (RESERVED.has(basename(file).toLowerCase())) failures.push(`${file}: the directory refuses this file name`);
+    if (IMAGES.has(ext)) continue;
+    if (!TEXT.has(ext)) {
+      failures.push(`${file}: only Markdown, text, JSON, YAML and images can ship; keep code under examples/`);
+      continue;
+    }
+    textBytes += bytes.length;
+    const text = bytes.toString('utf8');
+    if (bytes.includes(0) || !Buffer.from(text, 'utf8').equals(bytes)) failures.push(`${file}: save as UTF-8 text with no NUL bytes`);
+    if (text.startsWith('#!')) failures.push(`${file}: starts with #!`);
+    if (ext === '.md') {
+      for (const line of codeOutsideFences(text)) failures.push(`${file}:${line}: code outside a fenced code block`);
+    }
+  }
+  if (textBytes > MAX_TEXT_BYTES) failures.push(`${PLUGIN_DIR}: non-image files total ${textBytes} bytes, over ${MAX_TEXT_BYTES}`);
+
+  const read = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
+  const portable = read(`${PLUGIN_DIR}/plugin.json`);
+  const claude = read(`${PLUGIN_DIR}/.claude-plugin/plugin.json`);
+  for (const field of SHARED_FIELDS) {
+    if (JSON.stringify(portable[field]) !== JSON.stringify(claude[field])) {
+      failures.push(`${PLUGIN_DIR}: plugin.json and .claude-plugin/plugin.json differ in ${field}`);
+    }
+  }
+  const entry = read('.claude-plugin/marketplace.json').plugins?.find((p) => p.name === claude.name);
+  if (entry?.source !== `./${PLUGIN_DIR}`) failures.push(`.claude-plugin/marketplace.json: source must be ./${PLUGIN_DIR}`);
+  const readme = files.includes(`${PLUGIN_DIR}/README.md`) ? readFileSync(join(root, PLUGIN_DIR, 'README.md'), 'utf8') : '';
+  const words = readme.replace(/```[\s\S]*?```/g, '').split(/\s+/).filter(Boolean).length;
+  if (words < 40) failures.push(`${PLUGIN_DIR}/README.md: the directory needs at least 40 words outside code blocks`);
+  return failures;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const failures = checkPluginFolder(resolve(process.argv[2] ?? '.'));
+  if (failures.length) {
+    console.error(failures.join('\n'));
+    process.exitCode = 1;
+  } else {
+    console.log(`${PLUGIN_DIR} holds only files the plugin directory accepts.`);
+  }
+}

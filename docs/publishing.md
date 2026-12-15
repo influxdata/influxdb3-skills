@@ -23,7 +23,7 @@ Internal commits and process-only repository changes do not each require a versi
 - Use release notes to find changes, not as the only source for stable guidance.
 - When a discrepancy is confirmed, fix the docs, the skill, and the InfluxDB 3 MCP server, not only the skill.
 - Record each changed product claim in the claims ledger with edition, version, source, and evidence state (Documented, Live-verified, Derived, Unknown).
-- Runtime text (`skills/**`) states the fact with its edition and version, and never carries a claim ID or ledger path. Maintainer records (`CHANGELOG.md`, `docs/`, eval evidence, PRs) cite claim IDs. `scripts/check-claim-policy.mjs` enforces the first rule in CI, and `evals/check-release.mjs verify` requires every Live-verified changelog bullet in the release section to cite a claim ID.
+- Runtime text (`plugins/**`) states the fact with its edition and version, and never carries a claim ID or ledger path. Maintainer records (`CHANGELOG.md`, `docs/`, eval evidence, PRs) cite claim IDs. `scripts/check-claim-policy.mjs` enforces the first rule in CI, and `evals/check-release.mjs verify` requires every Live-verified changelog bullet in the release section to cite a claim ID.
 - Don't write support ranges such as `>=3.8`. Record the exact versions checked, and note the version where behavior changed.
 
 ## Update for an InfluxDB release
@@ -46,8 +46,8 @@ Internal commits and process-only repository changes do not each require a versi
 ## Per-release checklist
 
 1. **Bump the version everywhere it appears.** `scripts/check-versions.sh` checks that they match:
-   - `plugin.json` and `.claude-plugin/plugin.json` `version`
-   - `metadata.version` in each `skills/*/SKILL.md`
+   - `plugins/influxdb3-skills/plugin.json` and `plugins/influxdb3-skills/.claude-plugin/plugin.json` `version`
+   - `metadata.version` in each `plugins/influxdb3-skills/skills/*/SKILL.md`
 
 2. **Update the verification metadata** under `metadata:` in each `SKILL.md`:
    - `docs_checked` and `docs_checked_against`: the date and exact InfluxDB 3 versions whose docs and release notes you checked.
@@ -63,7 +63,7 @@ Internal commits and process-only repository changes do not each require a versi
 3. **Re-run runnable examples** against a live InfluxDB 3 Core or Enterprise instance:
 
    ```bash
-   for d in skills/influxdb/application/examples/{python,http}; do
+   for d in examples/application/{python,http}; do
      echo "==> $d"
      # See README or hello.* in this folder for run instructions
    done
@@ -124,7 +124,7 @@ Once per quarter, even if the skill hasn't changed:
 
 Subscribed to release feeds for the five clients? Good. When a breaking change drops:
 
-1. Update the relevant `references/clients/<lang>.md` and `examples/<lang>/`.
+1. Update the relevant `references/clients/<lang>.md` and `examples/application/<lang>/`.
 2. Add a smoke prompt that exercises the changed area.
 3. Bump the patch version (or minor if the skill's behavior visibly changes).
 4. Run the per-release checklist.
@@ -133,14 +133,14 @@ Subscribed to release feeds for the five clients? Good. When a breaking change d
 
 When releasing a version that includes plugin-skill changes:
 
-1. **Bump `.claude-plugin/plugin.json` `version` and update `skills/influxdb/SKILL.md` `metadata:`** as in the per-release checklist. Set `live_verified` to the date you tested. Set `live_verified_against` only if you tested one exact server version.
+1. **Bump the plugin version and update `plugins/influxdb3-skills/skills/influxdb/SKILL.md` `metadata:`** as in the per-release checklist. Set `live_verified` to the date you tested. Set `live_verified_against` only if you tested one exact server version.
 
 2. **Re-run the five plugin example round-trips** against a known-good live instance:
-   - `examples/wal/` — write to `sensors_demo`, check log + `processed_summary`
-   - `examples/scheduled/` — wait one tick, check log + `scheduled_heartbeat`
-   - `examples/request/` — `curl /api/v3/engine/echo` GET + POST + bad-JSON, check log
-   - `examples/cache_counter/` — wait two ticks, check counter increments in log + `plugin_counter`
-   - `examples/multifile_alert/` — write below + above threshold, check `alert` measurement
+   - `examples/processing/wal/` — write to `sensors_demo`, check log + `processed_summary`
+   - `examples/processing/scheduled/` — wait one tick, check log + `scheduled_heartbeat`
+   - `examples/processing/request/` — `curl /api/v3/engine/echo` GET + POST + bad-JSON, check log
+   - `examples/processing/cache_counter/` — wait two ticks, check counter increments in log + `plugin_counter`
+   - `examples/processing/multifile_alert/` — write below + above threshold, check `alert` measurement
 
    For each, `influxdb3 delete trigger --force` after verification to leave the instance clean.
 
@@ -166,7 +166,7 @@ When releasing a version that includes `influxdb3` skill admin changes:
 
    Both lists must be empty before the release lifecycle re-runs. If anything's left over, manually `influxdb3 delete database <name>` and `influxdb3 delete token --token-name <name>` to clean up.
 
-3. **Re-run the two admin lifecycle examples** against the live instance: `examples/admin-http` and `examples/admin-python`. Each must reach "Done. Lifecycle completed cleanly."
+3. **Re-run the two admin lifecycle examples** against the live instance: `examples/application/admin-http` and `examples/application/admin-python`. Each must reach "Done. Lifecycle completed cleanly."
 
 4. **Post-release orphan check** (mandatory): same as step 2; both lists must again be empty. Failures here block the tag.
 
@@ -201,9 +201,9 @@ print([t['name'] for t in data if t.get('name', '').startswith('$pattern')])
 
    All three lists must be empty before the release lifecycle re-runs. If anything's left over, manually delete via the appropriate CLI command (`influxdb3 delete database <name>` or `influxdb3 delete token --token-name <name>`).
 
-3. **Re-run the diagnostic toolkit** at `examples/diagnose/`. Expected: clean health report, no warnings, ends with "Done. (Full health: OK)".
+3. **Re-run the diagnostic toolkit** at `examples/application/diagnose/`. Expected: clean health report, no warnings, ends with "Done. (Full health: OK)".
 
-4. **Re-run the five broken→fix demo pairs** at `examples/troubleshooting/`. For each pair: verify the broken version exhibits the documented wrong-behavior, the fixed version produces the correct behavior, and any test resources are cleaned up. The `silent_auto_create` demo creates a real `senor_data_<ts>` database — manually clean it up after the run.
+4. **Re-run the five broken→fix demo pairs** at `examples/application/troubleshooting/`. For each pair: verify the broken version exhibits the documented wrong-behavior, the fixed version produces the correct behavior, and any test resources are cleaned up. The `silent_auto_create` demo creates a real `senor_data_<ts>` database — manually clean it up after the run.
 
 5. **Post-release orphan check** (mandatory): same as step 2; all three lists must again be empty. Failures here block the tag.
 

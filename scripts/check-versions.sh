@@ -2,7 +2,7 @@
 # Fails when the plugin manifests and SKILL.md metadata disagree on the version.
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../plugins/influxdb3-skills"
 
 expected=$(jq -r .version plugin.json)
 status=0

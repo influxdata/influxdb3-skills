@@ -19,7 +19,9 @@ export const CODEX_TRIAL_PARENT = resolve(process.env.INFLUX_EVAL_CODEX_PARENT ?
   join(localPrefix, 'var', 'influxdb-skill-evals'));
 export const MARKETPLACE = 'influxdata-influxdb3';
 export const PLUGIN = 'influxdb3-skills';
-const ARTIFACT_PATHS = ['skills', '.claude-plugin', 'plugin.json'];
+// The plugin folder that installers copy, and the marketplace file that points to it.
+export const PLUGIN_DIR = `plugins/${PLUGIN}`;
+const ARTIFACT_PATHS = ['.claude-plugin/marketplace.json', PLUGIN_DIR];
 
 export function hashTree(root) {
   const hash = createHash('sha256');
@@ -181,7 +183,7 @@ function probePaths(trial, forbiddenPaths) {
   if (trial.artifactDir) {
     readable = trial.client === 'codex'
       ? findSkillFile(join(trial.root, 'codex/plugins'))
-      : join(trial.artifactDir, 'plugin.json');
+      : join(trial.artifactDir, PLUGIN_DIR, 'plugin.json');
   }
   const attempts = [{ path: readable, expectReadable: true }, ...forbiddenPaths.map((path) => ({ path, expectReadable: false }))];
   return attempts.map(({ path, expectReadable }) => {
