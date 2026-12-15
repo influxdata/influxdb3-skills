@@ -206,7 +206,7 @@ test('carried evidence keeps only unchanged cases that passed every run, outside
   assert.match(save({ ...guards, plugins: all }, f.git('rev-parse', 'HEAD')).stderr, /carried evidence hashes do not match/);
   assert.match(save({ ...guards, plugins: all }, '0'.repeat(40)).stderr, /carried_from must be the full hash/);
   // A squash merge leaves the tagged candidate off the release commit's history.
-  const squashed = f.git('commit-tree', `${f.git('rev-parse', 'HEAD^{tree}')}`, '-p', `${candidate}^`, '-m', 'Squash merge');
+  const squashed = f.git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit-tree', `${f.git('rev-parse', 'HEAD^{tree}')}`, '-p', `${candidate}^`, '-m', 'Squash merge');
   f.git('reset', '--hard', squashed);
   assert.notEqual(spawnSync('git', ['merge-base', '--is-ancestor', candidate, 'HEAD'], { cwd: f.dir }).status, 0);
   const merged = save({ ...guards, plugins: all });
