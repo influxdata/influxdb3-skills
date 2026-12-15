@@ -1,0 +1,27 @@
+{
+  "candidate_commit": "9625bd95c55419b7dd322f5585062e18655b4b91",
+  "skills_tree": "53c9a9d29c2a47222b15f1d65cca93099adc27a4",
+  "prompts_blob": "4820d746b20b4e1cb5ac5a3e2da2508d7170cd3d",
+  "artifact_sha256": "a94f299a20a6ab7712f7f9e9d2d6bb6427d2b1c8f3fec443bf31ce8971943a35",
+  "harness_sha256": "342454416fd784b39e3d3d92643c187721edf8d1a73eda82ab435882a90dcb2a",
+  "judgeModel": "claude-sonnet-5-5",
+  "judgeEffort": "medium",
+  "effort": "medium",
+  "release": "0.8.0",
+  "base": "2fce9688031390e7fb1b7fc9c647bb169dc946d9",
+  "clients": [
+    {
+      "client": "claude",
+      "model": "claude-sonnet-5-5",
+      "cliVersion": "2.1.345 (Claude Code)"
+    },
+    {
+      "client": "codex",
+      "model": "gpt-6.1-sol",
+      "cliVersion": "codex-cli 0.164.0"
+    }
+  ],
+  "runs_per_case": 3,
+  "archive_sha256": "707fadb97c7e75285c2c6f129e3600f3efab9af864524916a1b33e5563a47447",
+  "calibration_blob": "2b307ffbc783079ce5540300e3c990c76400ee3c"
+}
