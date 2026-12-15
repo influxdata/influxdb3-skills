@@ -18,7 +18,7 @@ import { readCases } from './cases.mjs';
 import { FAIL, PASS, UNKNOWN, SKIPPED, proposedRequests, redact, runCheck } from './checks.mjs';
 import { HarnessError, startSession, USAGE_WINDOW_PATTERN } from './clients.mjs';
 import { createBackend, fixtureFromEnv } from './executor.mjs';
-import { createTrial, exportArtifact, PLUGIN, probeBoundary, removeTrial, auditToolCalls } from './isolation.mjs';
+import { createTrial, exportArtifact, PLUGIN, PLUGIN_DIR, probeBoundary, removeTrial, auditToolCalls } from './isolation.mjs';
 import { SUMMARY_FORMAT } from './gate.mjs';
 import { judgePrompt, requestVerdictOrError } from './judge.mjs';
 import { UNKNOWN as TELEMETRY_UNKNOWN } from './telemetry.mjs';
@@ -397,7 +397,7 @@ export function provenance(ref) {
   }
   return {
     candidate_commit: ref ? git('rev-parse', `${ref}^{commit}`) : null,
-    skills_tree: ref ? git('rev-parse', `${ref}:skills`) : null,
+    skills_tree: ref ? git('rev-parse', `${ref}:${PLUGIN_DIR}/skills`) : null,
     harness_commit: git('rev-parse', 'HEAD'),
     prompts_blob: git('hash-object', 'evals/prompts.jsonl'),
   };

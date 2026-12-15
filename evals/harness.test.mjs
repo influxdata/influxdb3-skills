@@ -10,7 +10,7 @@ import { sanitizeRequest } from './executor.mjs';
 import { readLedger, runsFromCodex, score, SUMMARY_FORMAT } from './gate.mjs';
 import { auditToolCalls, claudeSandboxProfile, codexPermissionConfig, CODEX_TRIAL_PARENT, DENIED_ROOTS, exportArtifact } from './isolation.mjs';
 import { judgePrompt, normalizeVerdict } from './judge.mjs';
-import { calibrate, combine, completedTrial, gradeTurn, parseArgs, pool, resumeGrading, runSession, saveGrading, trialKey, trialOutcome, turnsOf, withRetries, writeAtomically } from './run-evals.mjs';
+import { calibrate, combine, completedTrial, gradeTurn, parseArgs, pool, provenance, resumeGrading, runSession, saveGrading, trialKey, trialOutcome, turnsOf, withRetries, writeAtomically } from './run-evals.mjs';
 import { parseClaudeEvents, parseCodexEvents } from './telemetry.mjs';
 
 const block = (language, code) => `\`\`\`${language}\n${code}\n\`\`\``;
@@ -605,4 +605,16 @@ test('resume a quota-limited judge using the audited subject and its original fi
   saveGrading(dir, meta, evidence, ['private-placeholder']);
   assert.equal(await resumeGrading(dir, meta.key, unreachable), null);
   assert.doesNotMatch(readFileSync(join(dir, 'transcript.json'), 'utf8'), /private-placeholder|pending_prompt/);
+});
+
+test('a --ref run records the skills tree from the plugin folder, as the release check reads it', (t) => {
+  let recorded;
+  try {
+    recorded = provenance('HEAD');
+  } catch (error) {
+    if (/commit the harness/.test(error.message)) return t.skip('harness files have uncommitted changes');
+    throw error;
+  }
+  const git = (...args) => spawnSync('git', ['-C', join(import.meta.dirname, '..'), ...args], { encoding: 'utf8' }).stdout.trim();
+  assert.equal(recorded.skills_tree, git('rev-parse', 'HEAD:plugins/influxdb3-skills/skills'));
 });
