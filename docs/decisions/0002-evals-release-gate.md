@@ -118,10 +118,10 @@ A fix to a failed candidate no longer requires a new full suite.
 The 0.8.0 candidate at `9625bd9` failed the Claude gate, and a full three-run suite on both agents costs about $45 in metered Claude spend plus Codex usage.
 Most cases passed every run, and the fix did not change their prompts.
 
-A manifest entry with `carried_from` keeps evidence measured on an earlier commit of the release branch.
+A manifest entry with `carried_from` keeps evidence measured on an earlier commit.
 `check-release.mjs` accepts it under these rules:
 
-- `carried_from` is the full hash of an ancestor of the release commit, and the entry's `skills_tree` and `prompts_blob` match that commit.
+- `carried_from` is the full hash of a commit that an `evidence/*` tag points to, and the entry's `skills_tree` and `prompts_blob` match that commit. A squash or rebase merge drops the release branch's commits, so the tag keeps the carried commit verifiable on `main`. Verification fails until the tag exists and prints the command that creates it.
 - The measured package, harness, CLI version, and models match the same rules as other evidence. For 0.8.0, the artifact hash must match the carried commit, and the harness hash must match the manifest's `harness_sha256`, or `carried_harness_sha256` when the manifest sets it.
 - Set `carried_harness_sha256` only when the harness change can't turn a passing run into a failing one, and explain why in the review record. For 0.8.0, the change stops the token-echo check from reading the Skill tool's arguments, which restate the prompt inside the session. It only loosens that check, and carried cases passed every run.
 - Each agent has at least one entry measured on the final tree.

@@ -164,12 +164,16 @@ function verify(base, changed) {
       if (!file.startsWith(`${resolve(dir)}${sep}`)) throw new Error('evidence file escapes release directory');
       const from = entry.carried_from;
       if (from !== undefined) {
-        if (typeof from !== 'string' || !/^[0-9a-f]{40}$/.test(from) ||
-            spawnSync('git', ['merge-base', '--is-ancestor', from, 'HEAD']).status !== 0) {
-          throw new Error(`${entry.file}: carried_from must be the full hash of a commit on the release branch`);
+        if (typeof from !== 'string' || !/^[0-9a-f]{40}$/.test(from) || spawnSync('git', ['cat-file', '-e', `${from}^{commit}`]).status !== 0) {
+          throw new Error(`${entry.file}: carried_from must be the full hash of a commit in this repository`);
         }
         if (entry.skills_tree !== git('rev-parse', `${from}:skills`) || entry.prompts_blob !== git('rev-parse', `${from}:evals/prompts.jsonl`)) {
           throw new Error(`${entry.file}: carried evidence hashes do not match ${from}`);
+        }
+        // A squash or rebase merge drops the release branch's commits, so a tag keeps the carried commit verifiable on main.
+        if (git('tag', '--list', 'evidence/*', '--points-at', from) === '') {
+          const tag = `evidence/${manifest.release}-carried`;
+          throw new Error(`${entry.file}: tag the carried commit so it survives the merge: git tag ${tag} ${from} && git push origin ${tag}`);
         }
       } else if (entry.skills_tree !== manifest.skills_tree || entry.prompts_blob !== manifest.prompts_blob) {
         throw new Error(`${entry.file}: evidence hashes do not match manifest`);

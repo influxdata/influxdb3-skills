@@ -196,6 +196,8 @@ test('carried evidence keeps only unchanged cases that passed every run, outside
     return f.run('verify', '--base', f.base);
   };
   const guards = { adversarial: all, negative: all };
+  assert.match(save({ ...guards, plugins: all }).stderr, /git tag evidence\/v0\.7\.3-carried [0-9a-f]{40} && git push origin evidence\/v0\.7\.3-carried/);
+  f.git('tag', 'evidence/v0.7.3-carried', candidate);
   assert.match(save(guards).stderr, /rerun on the final tree: plugins \(failed a carried run\)/);
   assert.match(save({ negative: all, plugins: all }).stderr, /adversarial \(adversarial\)/);
   const good = save({ ...guards, plugins: all });
@@ -203,6 +205,12 @@ test('carried evidence keeps only unchanged cases that passed every run, outside
   assert.match(save(null).stderr, /needs evidence measured on the final tree/);
   assert.match(save({ ...guards, plugins: all }, f.git('rev-parse', 'HEAD')).stderr, /carried evidence hashes do not match/);
   assert.match(save({ ...guards, plugins: all }, '0'.repeat(40)).stderr, /carried_from must be the full hash/);
+  // A squash merge leaves the tagged candidate off the release commit's history.
+  const squashed = f.git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit-tree', `${f.git('rev-parse', 'HEAD^{tree}')}`, '-p', `${candidate}^`, '-m', 'Squash merge');
+  f.git('reset', '--hard', squashed);
+  assert.notEqual(spawnSync('git', ['merge-base', '--is-ancestor', candidate, 'HEAD'], { cwd: f.dir }).status, 0);
+  const merged = save({ ...guards, plugins: all });
+  assert.equal(merged.status, 0, merged.stderr + merged.stdout);
   f.write('evals/prompts.jsonl', ['adversarial', 'negative', 'connect', 'plugins'].map((category) =>
     JSON.stringify({ id: category, category, prompt: category === 'connect' ? 'Changed' : 'Original' })).join('\n'));
   f.commit();
