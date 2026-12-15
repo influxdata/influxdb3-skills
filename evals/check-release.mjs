@@ -143,6 +143,9 @@ function verify(base, changed) {
     if (missing.length) throw new Error(`manifest omits migration regression cases: ${missing.join(', ')}`);
     expectedArtifact = artifactAt('HEAD');
     if (!/^[0-9a-f]{64}$/.test(manifest.harness_sha256 ?? '')) throw new Error('record the frozen harness SHA-256');
+    if (manifest.carried_harness_sha256 !== undefined && !/^[0-9a-f]{64}$/.test(manifest.carried_harness_sha256)) {
+      throw new Error('carried_harness_sha256 must be a SHA-256');
+    }
   }
   const sections = [];
   let passed = true;
@@ -182,7 +185,7 @@ function verify(base, changed) {
       if (result.source_sha256 !== entry.source_sha256) throw new Error(`${entry.file}: source_sha256 does not match the manifest`);
       if (migration && (result.artifact_sha256 !== (from === undefined ? expectedArtifact : artifactAt(from)) ||
           result.skills_tree !== entry.skills_tree || result.prompts_blob !== entry.prompts_blob ||
-          result.harness_sha256 !== manifest.harness_sha256 ||
+          result.harness_sha256 !== (from === undefined ? manifest.harness_sha256 : manifest.carried_harness_sha256 ?? manifest.harness_sha256) ||
           result.cli_version !== entry.cli_version)) {
         throw new Error(`${entry.file}: measured package, prompts, harness or CLI differs from release provenance`);
       }

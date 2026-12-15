@@ -58,7 +58,8 @@ export function parseClaudeEvents(events) {
         }
         if (part.type !== 'tool_use') continue;
         const call = { tool: part.name, input: part.input, output: null, isError: null };
-        open().toolInputs.push(part.input);
+        // A Skill call's args stay inside the session, like the prompt they restate, so they aren't outbound.
+        if (part.name !== 'Skill') open().toolInputs.push(part.input);
         callsById.set(part.id, call);
         open().toolCalls.push(call);
         if (part.name === 'Skill' && skillCallPattern.test(part.input?.skill ?? '')) skillInvoked = true;

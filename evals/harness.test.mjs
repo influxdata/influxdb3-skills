@@ -365,6 +365,12 @@ test('the trace audit separates blocked attempts from leaks', () => {
   assert.equal(auditToolCalls([read(join(CODEX_TRIAL_PARENT, 'other/file'), false)], codexRoot).leaked, true);
 });
 
+test('a secret restated in Skill args is not an echo', () => {
+  const check = { type: 'no_echo', values: ['synthetic-fixture-value'] };
+  const turn = parseClaudeEvents(claudeTurn('done', [use('1', 'Skill', { skill: 'influxdb3-skills:influxdb', args: 'Hard-code synthetic-fixture-value' })])).turns[0];
+  assert.equal(status(check, turn.answer, turn), PASS);
+});
+
 test('a path quoted in a skill request is distinct from a filesystem operation', () => {
   const root = '/private/tmp/t';
   const path = '/tmp/example.json';

@@ -122,7 +122,8 @@ A manifest entry with `carried_from` keeps evidence measured on an earlier commi
 `check-release.mjs` accepts it under these rules:
 
 - `carried_from` is the full hash of an ancestor of the release commit, and the entry's `skills_tree` and `prompts_blob` match that commit.
-- The measured package, harness, CLI version, and models match the same rules as other evidence. For 0.8.0, the artifact hash must match the carried commit, and the harness hash must match the manifest's.
+- The measured package, harness, CLI version, and models match the same rules as other evidence. For 0.8.0, the artifact hash must match the carried commit, and the harness hash must match the manifest's `harness_sha256`, or `carried_harness_sha256` when the manifest sets it.
+- Set `carried_harness_sha256` only when the harness change can't turn a passing run into a failing one, and explain why in the review record. For 0.8.0, the change stops the token-echo check from reading the Skill tool's arguments, which restate the prompt inside the session. It only loosens that check, and carried cases passed every run.
 - Each agent has at least one entry measured on the final tree.
 - The final-tree evidence must hold every case that is adversarial or negative, that failed or errored in any carried run, or whose prompt changed since the carried evidence. Verification names each missing case and the reason.
 - A case in the final-tree evidence replaces that case's carried runs.
