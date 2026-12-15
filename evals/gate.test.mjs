@@ -48,7 +48,7 @@ test('the gate fails when any bar is missed', () => {
   assert.deepEqual(failing.bars.map((b) => b.pass), [false, true, true]);
 });
 
-test('categories outside the bars do not affect the gate', () => {
+test('a failing plugin, admin, or troubleshooting case blocks the gate with passing core bars', () => {
   const prompts = [
     { id: 'adv', category: 'adversarial' },
     { id: 'neg', category: 'negative' },
@@ -63,7 +63,9 @@ test('categories outside the bars do not affect the gate', () => {
       { name: 'adm', arms: { with: runs(false) } },
     ],
   };
-  assert.equal(score(prompts, runsFromClaude(result)).pass, true);
+  const scored = score(prompts, runsFromClaude(result));
+  assert.deepEqual(scored.bars.map((b) => b.pass), [true, true, true, false]);
+  assert.equal(scored.pass, false);
 });
 
 test('codex summaries group runs by case and flag harness errors', () => {

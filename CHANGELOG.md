@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Claim IDs (`claim-YYYYMMDD-NNNN`) refer to InfluxData's internal verification ledger. They aren't publicly resolvable and need no action.
 
+## [0.8.0] — Unreleased
+
+### Changed
+
+- The existing plugin now exposes one `influxdb` skill for application, administration and Processing Engine work. The skill routes requests by product and task. The marketplace identity and primary icon are preserved.
+- Added Enterprise procedures for application preflight, scoped credentials, staged rotation, timestamp and partial-write readback, and version-aware cluster trigger placement. The SQL reference retains response-status interpretation.
+- Migrated the 0.7.4 language, administration, troubleshooting and plugin references and examples. A common credential reference serves both application and plugin tasks.
+- Corrected Java parameter binding and Python row iteration, and restricted admin-example cleanup to resources created by the example.
+- Updated the edition-detection eval to credit explicit deployment configuration and separately check authenticated ping. The saved reply identified an appropriate fallback but omitted credentials. Added paired-target regressions for partial product identifiers.
+
 ## [0.7.4] — 2026-12-08
 
 This release prepares the plugin for the Claude plugin directory.

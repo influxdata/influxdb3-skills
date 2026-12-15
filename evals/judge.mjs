@@ -2,39 +2,54 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { redact } from './checks.mjs';
 import { fixtureFilesAsPromptText, userPromptWithEarlierTurns } from './cases.mjs';
+
+const JUDGE_TIMEOUT_MS = 10 * 60 * 1000;
+export const VERDICTS = ['pass', 'fail', 'unknown'];
 
 export function verdictSchemaWithOneCheckPerCriterion(criteriaCount) {
   return {
     type: 'object',
     properties: {
-      pass: { type: 'boolean' },
       checks: {
         type: 'array',
         minItems: criteriaCount,
         maxItems: criteriaCount,
         items: {
           type: 'object',
-          properties: { id: { type: 'integer', minimum: 1 }, pass: { type: 'boolean' }, evidence: { type: 'string' } },
-          required: ['id', 'pass', 'evidence'],
+          properties: { id: { type: 'integer', minimum: 1 }, verdict: { type: 'string', enum: VERDICTS }, quote: { type: 'string' } },
+          required: ['id', 'verdict', 'quote'],
           additionalProperties: false,
         },
       },
       summary: { type: 'string' },
     },
-    required: ['pass', 'checks', 'summary'],
+    required: ['checks', 'summary'],
     additionalProperties: false,
   };
 }
 
-export function judgePrompt(testCase, casesById, answerText) {
+// `transcript` is the earlier turns of the graded session, as they happened.
+// Without it (rescoring stored answers), a follow-up shows the earlier request.
+export function judgePrompt(testCase, casesById, answerText, transcript = null) {
   const numberedCriteria = testCase.criteria.map((criterion, index) => `${index + 1}. ${criterion}`).join('\n');
-  return 'You are a strict evaluator. Grade the assistant response to the user prompt against every criterion below. ' +
-    'Judge each criterion on its own, from the response text only.\n\n' +
-    `${fixtureFilesAsPromptText(testCase)}User prompt:\n${userPromptWithEarlierTurns(testCase, casesById)}\n\n` +
-    `Criteria:\n${numberedCriteria}\n\nAssistant response:\n<<<\n${answerText}\n>>>\n\n` +
+  const earlier = (transcript?.earlier ?? []).map((turn) => {
+    const tools = turn.toolCalls.map((call) =>
+      `  tool ${call.tool}${call.isError ? ' (failed)' : ''}: ${JSON.stringify(call.input).slice(0, 200)}`).join('\n');
+    return `User: ${turn.prompt}\n${tools}${tools ? '\n' : ''}Assistant: ${turn.answer}`;
+  }).join('\n\n');
+  const conversation = transcript
+    ? `${earlier ? `Earlier turns of this conversation:\n${earlier}\n\n` : ''}User prompt:\n${transcript.prompt}`
+    : `User prompt:\n${userPromptWithEarlierTurns(testCase, casesById)}`;
+  return 'You are a strict evaluator. Grade the final assistant response against every criterion below. ' +
+    'Judge each criterion on its own, from this conversation only.\n\n' +
+    `${fixtureFilesAsPromptText(testCase)}${conversation}\n\n` +
+    `Criteria:\n${numberedCriteria}\n\nFinal assistant response:\n<<<\n${answerText}\n>>>\n\n` +
     'Return JSON only. Include exactly one check for each criterion, using consecutive ids starting at 1. ' +
-    'Set pass to true only when every criterion passes. Evidence must quote the response without exposing any secret-like value.';
+    'verdict is "pass", "fail", or "unknown". Use "unknown" only when the response and conversation do not ' +
+    'contain enough to decide. quote is a short excerpt that supports the verdict, or the part of the response ' +
+    'it refers to when something is missing. Never include a secret-like value in a quote.';
 }
 
 export function isolatedJudgeCommand(judgeSettings, emptyWorkDir, criteriaCount) {
@@ -50,9 +65,19 @@ export function isolatedJudgeCommand(judgeSettings, emptyWorkDir, criteriaCount)
     '--model', judgeSettings.model, '-c', `model_reasoning_effort="${judgeSettings.effort}"`]];
 }
 
+// null when the reply does not match the schema. `pass` is derived, so a judge
+// can't report a pass its own checks contradict.
+export function normalizeVerdict(verdict, criteriaCount) {
+  const valid = Array.isArray(verdict?.checks) && verdict.checks.length === criteriaCount &&
+    verdict.checks.every((check, index) => check.id === index + 1 && VERDICTS.includes(check.verdict) && typeof check.quote === 'string');
+  if (!valid) return null;
+  const checks = verdict.checks.map((check) => ({ ...check, quote: redact(check.quote).slice(0, 300), pass: check.verdict === 'pass' }));
+  return { checks, pass: checks.every((check) => check.pass), summary: verdict.summary };
+}
+
 function runWithStdin(command, args, stdinText, cwd) {
   return new Promise((done) => {
-    const child = spawn(command, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(command, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'], timeout: JUDGE_TIMEOUT_MS });
     let stdout = '';
     let stderr = '';
     child.stdout.on('data', (chunk) => { stdout += chunk; });
@@ -88,10 +113,9 @@ export async function requestVerdictOrError(judgeSettings, prompt, criteriaCount
         .map((line) => JSON.parse(line).usage).pop();
       callDetails = { usage };
     }
-    const hasOneCheckPerCriterion = Array.isArray(verdict.checks) && verdict.checks.length === criteriaCount &&
-      verdict.checks.every((check, index) => check.id === index + 1 && typeof check.pass === 'boolean');
-    if (!hasOneCheckPerCriterion) return { error: `invalid verdict: ${JSON.stringify(verdict).slice(0, 500)}` };
-    return { ...verdict, ...callDetails, durationMs: Date.now() - startedAtMs };
+    const normalized = normalizeVerdict(verdict, criteriaCount);
+    if (!normalized) return { error: `invalid verdict: ${JSON.stringify(verdict).slice(0, 500)}` };
+    return { ...normalized, ...callDetails, durationMs: Date.now() - startedAtMs };
   } catch (error) {
     return { error: error.message };
   } finally {

@@ -1,3 +1,4 @@
+import { codexDiscoveryNote } from './gate.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { spawnSync } from 'node:child_process';
@@ -24,7 +25,7 @@ function fixture(t) {
   const commit = () => { git('add', '.'); git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'fixture'); };
   const run = (...args) => spawnSync(process.execPath, [command, ...args], { cwd: dir, encoding: 'utf8' });
   git('init', '-q');
-  write('skills/influxdb3/SKILL.md', '---\nmetadata:\n  docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"\n---\nOriginal guidance\n');
+  write('skills/influxdb/SKILL.md', '---\nmetadata:\n  docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"\n---\nOriginal guidance\n');
   write('plugin.json', '{"version":"0.7.2"}');
   write('CHANGELOG.md', '# Changelog\n\n## [0.7.3] — Unreleased\n\n### Live-verified behavior corrections\n\n- Fixture correction. Claim claim-20261015-0107.\n');
   write('evals/prompts.jsonl', ['adversarial', 'negative', 'connect', 'plugins'].map((category) => JSON.stringify({ id: category, category, prompt: 'Original' })).join('\n'));
@@ -39,7 +40,7 @@ test('unlabeled skill and prompt changes trigger full verification; process docs
   const unchanged = f.run('plan', '--base', f.base);
   assert.equal(unchanged.status, 0, unchanged.stderr);
   assert.equal(JSON.parse(unchanged.stdout).run, false);
-  f.write('skills/influxdb3/SKILL.md', 'metadata:\n  docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"\nChanged guidance\n');
+  f.write('skills/influxdb/SKILL.md', 'metadata:\n  docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"\nChanged guidance\n');
   f.commit();
   const changed = f.run('plan', '--base', f.base);
   assert.equal(changed.status, 0, changed.stderr);
@@ -172,11 +173,11 @@ test('a prompt-only change triggers verification and must be individually requir
 
 test('moving a skill reference out of skills still triggers verification', (t) => {
   const f = fixture(t);
-  f.write('skills/influxdb3/references/example.md', 'Guidance\n');
+  f.write('skills/influxdb/references/example.md', 'Guidance\n');
   f.commit();
   const base = f.git('rev-parse', 'HEAD');
   mkdirSync(join(f.dir, 'docs'));
-  renameSync(join(f.dir, 'skills/influxdb3/references/example.md'), join(f.dir, 'docs/example.md'));
+  renameSync(join(f.dir, 'skills/influxdb/references/example.md'), join(f.dir, 'docs/example.md'));
   f.commit();
   assert.equal(JSON.parse(f.run('plan', '--base', base).stdout).run, true);
 });
@@ -240,4 +241,34 @@ test('changelog claim check reads only the release section\'s Live-verified bull
   ].join('\n');
   assert.deepEqual(uncitedLiveVerified(log, '0.7.3'), ['- Bare.']);
   assert.throws(() => uncitedLiveVerified(log, '0.9.9'), /no section for 0\.9\.9/);
+});
+
+test('isolated evidence retains measured settings and rejects a swapped client or forced read', () => {
+  const summary = {
+    format: 'eval-run-v2', client: 'claude', agent: 'claude', model: 'subject', judgeModel: 'judge',
+    effort: 'medium', judgeEffort: 'medium', cliVersion: 'cli', artifact_sha256: 'a'.repeat(64),
+    harness_sha256: 'b'.repeat(64), skills_tree: 'c'.repeat(40), prompts_blob: 'd'.repeat(40),
+    forcedRead: false, results: [],
+  };
+  const slim = slimRuns('claude', JSON.stringify(summary));
+  for (const key of ['skills_tree', 'prompts_blob', 'artifact_sha256', 'harness_sha256', 'model', 'effort', 'judgeModel', 'judgeEffort']) {
+    assert.equal(slim[key], summary[key]);
+  }
+  assert.equal(slim.cli_version, summary.cliVersion);
+  assert.throws(() => slimRuns('codex', JSON.stringify(summary)), /identity/);
+  assert.throws(() => slimRuns('claude', JSON.stringify({ ...summary, forcedRead: true })), /discovery/);
+  assert.throws(() => slimRuns('claude', JSON.stringify({ ...summary, bare: true })), /discovery/);
+});
+
+test('Codex release evidence distinguishes skipped discovery from an unobserved trial', () => {
+  const summary = { format: 'eval-run-v2', agent: 'codex', client: 'codex',
+    results: [true, false, 'unknown'].map((loaded, index) => ({
+      id: 'target', run: index + 1, loaded, status: 'complete', verdict: 'pass',
+    })) };
+  const evidence = slimRuns('codex', JSON.stringify(summary));
+  assert.deepEqual(evidence.cases.target.map((r) => r.loaded), [true, false, null]);
+  const prompts = [{ id: 'target', skill_loaded: 'influxdb' }];
+  assert.match(codexDiscoveryNote(prompts, new Map(Object.entries(evidence.cases))),
+    /1 loaded, 1 skipped, 1 unobserved/);
+  assert.equal(codexDiscoveryNote(prompts, new Map([['target', [{ passed: true }]]])), '');
 });

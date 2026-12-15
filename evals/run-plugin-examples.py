@@ -8,7 +8,6 @@ The JSON transcript records actual responses, assertions, and cleanup outcomes.
 """
 
 import argparse
-import base64
 import datetime as dt
 import hashlib
 import json
@@ -27,7 +26,7 @@ import uuid
 
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-EXAMPLES = ROOT / "skills/influxdb3-plugins/examples"
+EXAMPLES = ROOT / "skills/influxdb/processing/examples"
 PRODUCTS = {
     "core": ("http://127.0.0.1:8282", "influxdb3-core"),
     "enterprise": ("http://127.0.0.1:8181", "influxdb3-enterprise"),
@@ -42,7 +41,7 @@ def now():
 
 
 class Runner:
-    def __init__(self, product, output, cadence, timeout, examples, cli="influxdb3"):
+    def __init__(self, product, output, cadence, timeout, examples, cli="influxdb3", expected_version="3.12.1"):
         self.product = product
         self.url, self.container = PRODUCTS[product]
         token_file = pathlib.Path.home() / f".influxdb3-{product}-admin-token.json"
@@ -53,12 +52,11 @@ class Runner:
         self.cadence, self.timeout = cadence, timeout
         self.cases = examples
         self.cli = cli
-        self.toml_config_bytes = None
         self.databases, self.triggers = [], []
         self.staged = False
         self.data = {
             "product": f"influxdb3-{product}", "endpoint": self.url,
-            "expected_version": "3.12.1", "container": self.container,
+            "expected_version": expected_version, "container": self.container,
             "started_at": now(), "resource_prefix": self.prefix,
             "fixture_sha256": {}, "events": [], "assertions": [], "cleanup": [],
             "selected_examples": list(self.cases),
@@ -176,10 +174,6 @@ class Runner:
                         continue
                     destination = fixture / case / source.name
                     destination.parent.mkdir(parents=True, exist_ok=True)
-                    if case == "toml_config" and source.suffix == ".toml":
-                        self.toml_config_bytes = source.read_bytes()
-                        self.data["fixture_sha256"][source.relative_to(ROOT).as_posix()] = hashlib.sha256(self.toml_config_bytes).hexdigest()
-                        continue
                     shutil.copyfile(source, destination)
                     self.data["fixture_sha256"][source.relative_to(ROOT).as_posix()] = hashlib.sha256(destination.read_bytes()).hexdigest()
             if "toml_config" in self.cases:
@@ -191,9 +185,15 @@ class Runner:
             # No target directory can be reused from another invocation.
             exists = subprocess.run(["docker", "exec", self.container, "test", "-e", "/plugins/" + self.prefix], capture_output=True)
             self.check("staging namespace absent", exists.returncode == 1, {"exit_code": exists.returncode})
-            staged = subprocess.run(["docker", "cp", str(fixture), self.container + ":/plugins/" + self.prefix], capture_output=True, text=True)
-            self.staged = staged.returncode == 0
-            self.check("byte-identical fixtures staged", self.staged, {"exit_code": staged.returncode, "stderr": staged.stderr})
+            # The plugin files API must be able to create children here.
+            # docker cp creates the destination as root if it doesn't exist.
+            destination = "/plugins/" + self.prefix
+            created = subprocess.run(["docker", "exec", self.container, "mkdir", destination], capture_output=True, text=True)
+            self.staged = created.returncode == 0
+            self.check("server user created staging directory", self.staged, {"exit_code": created.returncode, "stderr": created.stderr})
+            for entry in sorted(fixture.iterdir()):
+                copied = subprocess.run(["docker", "cp", str(entry), self.container + ":" + destination + "/"], capture_output=True, text=True)
+                self.check(f"fixture staged: {entry.name}", copied.returncode == 0, {"exit_code": copied.returncode, "stderr": copied.stderr})
 
     def wal(self):
         db = self.database("wal")
@@ -305,10 +305,8 @@ class Runner:
         observer = self.trigger(db, "args_observer", "args_observer.py", f"every:{self.cadence}s",
                                 {"config_file_path": self.prefix + "_not_present.toml"})
         self.log_contains(db, observer, "config_file_path_type=str;argument_keys=config_file_path")
-        encoded = base64.urlsafe_b64encode(self.toml_config_bytes).decode().rstrip("=")
-        self.data["adaptations"].append("Optional TOML configuration is encoded at deployment into config_toml_b64; the unchanged plugin explicitly decodes and parses it. No TOML file is staged server-side.")
         trigger = self.trigger(db, "toml_config", "toml_config/example_toml_config.py", f"every:{self.cadence}s",
-                               {"config_toml_b64": encoded})
+                               {"config_file_path": self.prefix + "/toml_config/example_toml_config_scheduler.toml"})
         self.log_contains(db, trigger, "[demo-trigger] threshold=75 (int); warn_above=70, alert_above=90")
 
     def cleanup_cases(self):
@@ -337,7 +335,7 @@ class Runner:
             if not re.fullmatch(r"skills_plugin_[a-f0-9]{12}", self.prefix):
                 raise RuntimeError("refusing cleanup outside this run's staging folder")
             try:
-                removed = subprocess.run(["docker", "exec", self.container, "rm", "-rf", "--", "/plugins/" + self.prefix], capture_output=True, text=True, timeout=20)
+                removed = subprocess.run(["docker", "exec", "--user", "0", self.container, "rm", "-rf", "--", "/plugins/" + self.prefix], capture_output=True, text=True, timeout=20)
                 absent = subprocess.run(["docker", "exec", self.container, "test", "!", "-e", "/plugins/" + self.prefix], capture_output=True, text=True, timeout=20)
                 self.data["cleanup"].append({"label": "remove-only-created-plugin-folder", "exit_code": removed.returncode,
                                              "absence_check_exit_code": absent.returncode, "stderr": removed.stderr,
@@ -353,7 +351,7 @@ class Runner:
             ping = self.http("GET", "/ping")
             headers = {k.lower(): v for k, v in ping["headers"].items()}
             self.data["observed_version"] = headers.get("x-influxdb-version")
-            self.check("exact server version", ping["status"] == 200 and self.data["observed_version"] == "3.12.1", ping)
+            self.check("exact server version", ping["status"] == 200 and self.data["observed_version"] == self.data["expected_version"], ping)
             image = subprocess.run(["docker", "inspect", "--format", "{{.Image}}", self.container], capture_output=True, text=True)
             self.data["image_id"] = image.stdout.strip()
             self.stage()
@@ -389,12 +387,13 @@ def main():
     parser.add_argument("--timeout", type=float, default=45)
     parser.add_argument("--include-toml", action="store_true", help="also run the optional TOML configuration example")
     parser.add_argument("--examples", nargs="+", choices=CASES, default=list(CASES[:-1]))
+    parser.add_argument("--expected-version", default="3.12.1", help="exact version required from /ping")
     parser.add_argument("--cli", default="influxdb3", help="influxdb3 CLI used by the offline_test case")
     args = parser.parse_args()
     if args.cadence < 1 or args.timeout < 2 * args.cadence:
         parser.error("timeout must cover at least two positive scheduled cadences")
     examples = list(dict.fromkeys(args.examples + (["toml_config"] if args.include_toml else [])))
-    return int(any([Runner(product, args.out.resolve(), args.cadence, args.timeout, examples, args.cli).run() for product in args.products]))
+    return int(any([Runner(product, args.out.resolve(), args.cadence, args.timeout, examples, args.cli, args.expected_version).run() for product in args.products]))
 
 
 if __name__ == "__main__":

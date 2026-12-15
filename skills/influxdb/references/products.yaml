@@ -1,0 +1,57 @@
+# Procedure paths are relative to this catalog.
+managed_hostname:
+  source: https://docs.influxdata.com/platform/identify-version/
+  match: Compare the hostname to these DNS suffixes or exact hosts before requesting product clarification.
+  suffixes:
+    ".enterprise.influxdb.io": InfluxDB 3 Cloud
+    ".a.influxdb.io": InfluxDB Cloud Dedicated
+    ".influxcloud.net": InfluxDB Cloud 1
+  exact_hosts:
+    us-east-1-1.aws.cloud2.influxdata.com: InfluxDB Cloud Serverless
+    eu-central-1-1.aws.cloud2.influxdata.com: InfluxDB Cloud Serverless
+  # Apply the fallback only to a full regional hostname after checking exact_hosts.
+  # A shared suffix alone needs the full hostname or the organization homepage product label.
+  fallback_suffixes:
+    ".cloud2.influxdata.com": InfluxDB Cloud (TSM)
+connected_endpoint:
+  probe: Send GET /ping to the intended host. If an unauthenticated request returns 401, retry on that host with its configured bearer credential.
+  evidence: Read the product_name and version in a successful JSON response, or the x-influxdb-build and x-influxdb-version headers. If the body is empty or is not a JSON object, use the headers. Check that the edition and major version agree when both sources are available.
+  clustered: A successful ping with x-influxdb-version equal to influxqlbridged-development is the product detector’s InfluxDB Clustered signature. Use https://docs.influxdata.com/influxdb3/clustered/ for its database operations.
+  unresolved: If the response supplies only a numeric version, the signals conflict, or authentication fails, keep the edition unknown. Ask for the configured product name or operator confirmation. Permission and route status codes do not identify the edition.
+products:
+  influxdb-3-core:
+    name: InfluxDB 3 Core
+    deployment: self-hosted
+    docs: https://docs.influxdata.com/influxdb3/core/
+    application: ../application/guide.md
+    processing_engine: ../processing/guide.md
+    tokens: ../application/references/tokens.md
+  influxdb-3-enterprise:
+    name: InfluxDB 3 Enterprise
+    deployment: self-hosted
+    identification: Explicit self-hosted Enterprise v3 identification, or a self-hosted target whose successful /ping identifies Enterprise and a 3.x version.
+    application: ../application/guide.md
+    processing_engine: ../processing/guide.md
+    tested_version: "3.12.3"
+    docs: https://docs.influxdata.com/influxdb3/enterprise/
+    tasks:
+      verify_app_connection: verify-connection.md
+      create_read_token: create-read-token.md
+      rotate_read_write_token: rotate-read-token.md
+      rotate_read_token: rotate-read-token.md
+      recover_rejected_batch: write-points.md
+      recover_partial_write: write-points.md
+      write_points: write-points.md
+      query_sql: query-sql.md
+      place_plugin_trigger: place-trigger.md
+ambiguous_names:
+  - InfluxDB Cloud
+  - Enterprise
+other_products:
+  coverage: Follow each product’s coverage in ../application/guide.md.
+  docs: https://docs.influxdata.com/
+  identify:
+    - InfluxDB 3 Cloud is its own managed product, not Cloud Dedicated, Cloud Serverless, or Clustered. It uses the influxdb3 CLI and database tokens, for example influxdb3 create token --permission "db:<database>:read" --name <name>. Docs are at https://docs.influxdata.com/influxdb3/cloud/
+    - InfluxDB Cloud (TSM) uses InfluxQL or Flux and has no SQL endpoint. Direct the user to https://docs.influxdata.com/influxdb/cloud/ for its query procedures.
+# Applies to InfluxDB 3 Core and InfluxDB 3 Enterprise.
+plugin_code: write-plugin.md

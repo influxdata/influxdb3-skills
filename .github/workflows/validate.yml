@@ -3,12 +3,34 @@ name: Validate
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'migration/**', 'release/**']
 
 permissions:
   contents: read
 
 jobs:
+  anthropic:
+    name: Anthropic plugin and marketplace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Validate plugin directory and manifests
+        env:
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+          DISABLE_AUTOUPDATER: "1"
+        run: |
+          npm install --prefix "$RUNNER_TEMP/validator" --no-audit --no-fund @anthropic-ai/claude-code@2.1.345
+          validator="$RUNNER_TEMP/validator/node_modules/.bin/claude"
+          "$validator" plugin validate --strict --profile directory .
+          "$validator" plugin validate --strict .claude-plugin/plugin.json
+          "$validator" plugin validate --strict .claude-plugin/marketplace.json
+
   gate-tests:
     name: Release gate behavior
     runs-on: ubuntu-latest
@@ -20,8 +42,9 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - run: node --test evals/gate.test.mjs evals/check-release.test.mjs evals/build-claude-cases.test.mjs evals/run-codex-evals.test.mjs evals/rescore.test.mjs evals/judge.test.mjs scripts/check-claim-policy.test.mjs scripts/check-shared-blocks.test.mjs scripts/check-file-links.test.mjs
+      - run: node --test evals/*.test.mjs scripts/*.test.mjs
       - run: python3 evals/run-plugin-examples.test.py
+      - run: python3 evals/diagnose.test.py
 
   skills:
     name: Agent Skills spec
@@ -60,19 +83,6 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: node scripts/check-claim-policy.mjs
-
-  shared-blocks:
-    name: Shared skill blocks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 22
-          package-manager-cache: false
-      - run: node scripts/check-shared-blocks.mjs
 
   file-links:
     name: Linked file references

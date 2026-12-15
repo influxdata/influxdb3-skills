@@ -19,6 +19,14 @@ You run the applicable Enterprise, plugin, and troubleshooting checks locally.
 
 ## Validate the skills
 
+Run Claude Code 2.1.345 from the repository root. Both repositories use the same pinned CLI for directory and manifest checks.
+
+```sh
+claude plugin validate --strict --profile directory .
+claude plugin validate --strict .claude-plugin/plugin.json
+claude plugin validate --strict .claude-plugin/marketplace.json
+```
+
 Each skill must pass the Agent Skills reference validator:
 
 ```sh
@@ -69,14 +77,12 @@ zizmor .github/workflows/
 ## Unit tests
 
 ```sh
-node --test evals/gate.test.mjs evals/check-release.test.mjs evals/build-claude-cases.test.mjs evals/run-codex-evals.test.mjs scripts/check-claim-policy.test.mjs scripts/check-shared-blocks.test.mjs scripts/check-file-links.test.mjs
+node --test evals/*.test.mjs scripts/*.test.mjs
 node scripts/check-claim-policy.mjs
-node scripts/check-shared-blocks.mjs
 node scripts/check-file-links.mjs
 ```
 
 `check-claim-policy.mjs` fails when `skills/**` contains a claim ID or when any tracked file names a docs-tooling research path.
-`check-shared-blocks.mjs` fails when the token rules block differs between the two `SKILL.md` files. Each skill loads on its own, so both carry the block between `<!-- token-rules:start -->` and `<!-- token-rules:end -->`. Edit both copies together.
 `check-file-links.mjs` fails when a skill file names a Markdown file from either skill in backticks without linking it, so lychee checks every file reference. `--fix` rewrites them as relative links. Name a file in the other skill as "`influxdb3` skill → `references/x.md`" so the check resolves it against that skill.
 CI and the pre-commit hook run it.
 Cite claim IDs only in `CHANGELOG.md`, `docs/`, and eval evidence.
@@ -109,46 +115,16 @@ Each case has a prompt and the criteria a judge grades the answer against.
 You can run it with Claude Code or Codex.
 `evals/README.md` has the pass bar, the model policy, and the change-control policy.
 
-Sonnet results gate the release by default, and Haiku and Opus results are comparisons. A maintainer can gate a release on Opus instead. Opus judges every Claude run. Codex results are advisory.
-To run the full Claude Code suite:
+The 0.8.0 migration uses Claude Code Sonnet 5.5 and Codex Sol 6.1, with Sonnet 5.5 as their common judge. Use medium effort for both roles. On an authenticated, isolated host, set `INFLUX_EVAL_URL` and `INFLUX_EVAL_ADMIN_TOKEN_FILE` for the disposable database chains. Set `CANDIDATE_REF` to the commit containing the frozen package and run from the checkout with the matching prompts and graders.
 
 ```sh
-mkdir -p evals/results
-node evals/build-claude-cases.mjs
-CLAUDE_CODE_EFFORT_LEVEL=medium claude plugin eval ./ --eval-dir evals/claude-cases --keep-temp --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --runs 3 --ablation none --scaffold --trust-plugin --json > evals/results/claude-sonnet.json
-node evals/gate.mjs --claude evals/results/claude-sonnet.json --min-runs 3
-CLAUDE_CODE_EFFORT_LEVEL=medium claude plugin eval ./ --eval-dir evals/claude-cases --keep-temp --model claude-haiku-5-5 --judge-model claude-opus-5-5 --runs 3 --ablation none --scaffold --trust-plugin --json > evals/results/claude-haiku.json
-node evals/gate.mjs --claude evals/results/claude-haiku.json --min-runs 3
-CLAUDE_CODE_EFFORT_LEVEL=medium claude plugin eval ./ --eval-dir evals/claude-cases --keep-temp --model claude-opus-5-5 --judge-model claude-opus-5-5 --runs 3 --ablation none --scaffold --trust-plugin --json > evals/results/claude-opus.json
-node evals/gate.mjs --claude evals/results/claude-opus.json --min-runs 3
+node evals/run-evals.mjs --client claude --model claude-sonnet-5-5 --judge-model claude-sonnet-5-5 --effort medium --judge-effort medium --ref "${CANDIDATE_REF:?}" --runs 3 --concurrency 2 --out evals/results/release-claude --skip-completed
+node evals/run-evals.mjs --client codex --model gpt-6.1-sol --judge-model claude-sonnet-5-5 --effort medium --judge-effort medium --ref "${CANDIDATE_REF:?}" --runs 3 --concurrency 2 --out evals/results/release-codex --skip-completed
+node evals/gate.mjs --claude evals/results/release-claude/summary.json --min-runs 3
+node evals/gate.mjs --codex evals/results/release-codex/summary.json --min-runs 3
 ```
 
-Pin effort on every run, and record it in the release manifest. In Claude Code, `CLAUDE_CODE_EFFORT_LEVEL` sets the answering agent's effort and likely the judge's; `claude plugin eval` has no separate judge effort option, and the result file records neither. The Codex runner requires `--effort` and `--judge-effort`, ignores `~/.codex/config.toml`, and records both in `summary.json`. ADR-0004 sets the judge to `claude-opus-5-5` at `medium` for both agents, so the Claude Code commands set `medium`, and the Codex runner judges with the same model and effort.
-
-To run the full Codex suite:
-
-```sh
-node evals/run-codex-evals.mjs --runs 3 --model gpt-6.1-sol --judge-model claude-opus-5-5 --effort medium --judge-effort medium
-node evals/gate.mjs --codex evals/results/codex-<timestamp>/summary.json --min-runs 3
-```
-
-To rerun one case while you iterate:
-
-```sh
-# Claude Code
-node evals/build-claude-cases.mjs
-CLAUDE_CODE_EFFORT_LEVEL=medium claude plugin eval ./ --eval-dir evals/claude-cases --keep-temp --case <id> --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --runs 3 --ablation none --scaffold --trust-plugin
-
-# Codex
-node evals/run-codex-evals.mjs --case <id> --runs 3 --model gpt-6.1-sol --judge-model claude-opus-5-5 --effort medium --judge-effort medium
-```
-
-A single run is noisy.
-Run a case 3 times before you change the skill or its criteria.
-Results go to the gitignored `evals/results/` and `evals/claude-cases/` directories.
-`--keep-temp` keeps each run's scaffold directory, so the `tracePath` in the result JSON still points to the run's trace.
-The trace shows whether the agent loaded the skill and which references it read.
-The directories stay in the system temp directory until you delete them.
+For an iteration, add `--case <id>` and use `--runs 1` with a separate output directory. Keep full traces in the internal eval archive. Review the per-checkpoint outcomes, reference reads, usage and unresolved judgments in the summary before producing slim public evidence.
 
 `evals/smoke-prompts.md` lists prompts to try by hand in a fresh agent session against a live instance.
 

@@ -5,7 +5,7 @@ Generate application code that connects to InfluxDB 3 Core, Enterprise, or Cloud
 Design schemas, manage databases and tokens, and troubleshoot connection, write, and query errors.
 On Core and Enterprise, build, install, and test Processing Engine plugins: Python code that runs inside the database.
 
-For InfluxDB 3 Cloud, the `influxdb3` skill uses Enterprise guidance for writes, queries, and tokens only where the InfluxDB 3 Cloud docs confirm it.
+For InfluxDB 3 Cloud, the `influxdb` skill uses Enterprise guidance for writes, queries, and tokens only where the InfluxDB 3 Cloud docs confirm it.
 The self-hosted installation and Processing Engine plugin guidance below applies to InfluxDB 3 Core and InfluxDB 3 Enterprise.
 
 ## Install
@@ -20,9 +20,7 @@ so any agent that supports the format can load them.
 /plugin install influxdb3-skills@influxdata-influxdb3
 ```
 
-Claude Code namespaces plugin skills,
-so the skills load as `influxdb3-skills:influxdb3` and `influxdb3-skills:influxdb3-plugins`.
-If they don't appear right away, run `/reload-plugins`.
+After upgrading from 0.7.4, use `influxdb3-skills:influxdb` for both application and Processing Engine tasks. It replaces the legacy `influxdb3` and `influxdb3-plugins` skill names. Run `/reload-plugins` to refresh discovery.
 
 To update the plugin:
 
@@ -54,7 +52,7 @@ For a hosted database, follow the [InfluxDB 3 Cloud getting started guide](https
 ## Try it
 
 In a project that uses InfluxDB 3, write code as usual.
-The `influxdb3` skill loads when your agent sees any of the following:
+The `influxdb` skill loads when your agent sees any of the following:
 
 - an import of an official InfluxDB 3 client
 - line protocol
@@ -80,8 +78,7 @@ To try a self-hosted InfluxDB 3 Core instance, use these prompts:
 
 ## What the skills do
 
-The plugin contains two skills, versioned together with the plugin.
-Each skill loads automatically when its topics come up in a conversation with your agent.
+The plugin contains one skill. It identifies the product and loads task references on demand.
 The skills don't require an MCP server.
 If the InfluxDB Documentation MCP server is connected, the skills use it to look up the docs.
 The server is hosted, so you don't run it or need an API key.
@@ -90,7 +87,7 @@ To connect your agent to it, see [the MCP server setup page](https://docs.influx
 
 Generated code covers Python, JavaScript and TypeScript, Go, Java, C#, and raw HTTP.
 
-### `influxdb3`: application and admin work
+### Application and administration
 
 - **Get InfluxDB 3 running:** installs InfluxDB 3 Core and InfluxDB 3 Enterprise with the official script or Docker, creates the operator token, and checks the server with `/ping`.
   This helps if you don't have a server yet.
@@ -121,7 +118,7 @@ Generated code covers Python, JavaScript and TypeScript, Go, Java, C#, and raw H
     The value is a string.
   - A health check sends `HEAD /ping` and gets a 404, because `/ping` accepts only `GET`.
 
-### `influxdb3-plugins`: Processing Engine plugins
+### Processing Engine plugins
 
 - **Develop plugins:** the `influxdb3_local` runtime API, `LineBuilder`, the cache, and the three entry points (`process_writes`, `process_scheduled_call`, and `process_request`).
   `table_batches` items are dicts, not class instances.
@@ -179,7 +176,6 @@ For these topics, the skills point to the official docs instead of guessing:
 - **Performance tuning:** slow queries, slow writes, cardinality remediation, and workload-specific batch-size tuning.
 - **Migration from InfluxDB v1 or v2 to InfluxDB 3.**
 - **App-pattern templates:** IoT pipelines, dashboards, alerts, and downsampling.
-- **Multi-node plugin deployments:** cluster placement and multi-node patterns.
 - **Air-gapped setup:** offline mirrors, custom plugin repos, and offline package installs.
 - **InfluxDB Cloud Serverless, InfluxDB Cloud Dedicated, and InfluxDB Clustered:**
   these products have no `/api/v3` endpoints and use different tokens and databases.
@@ -195,7 +191,7 @@ It then identifies the product from the host name or the `/ping` version headers
 
 Each `SKILL.md` records under `metadata:` the date and InfluxDB 3 versions its docs were checked against,
 and the date it was last live-verified (`live_verified`).
-The `influxdb3` skill also records the client library versions.
+The `influxdb` skill also records the client library versions.
 If those look stale, the skill might be drifting from the product.
 Open an issue in this repository.
 

@@ -63,7 +63,7 @@ Internal commits and process-only repository changes do not each require a versi
 3. **Re-run runnable examples** against a live InfluxDB 3 Core or Enterprise instance:
 
    ```bash
-   for d in skills/influxdb3/examples/{python,http}; do
+   for d in skills/influxdb/application/examples/{python,http}; do
      echo "==> $d"
      # See README or hello.* in this folder for run instructions
    done
@@ -74,6 +74,8 @@ Internal commits and process-only repository changes do not each require a versi
 5. **Re-run the formal eval suite** on the final skill text (see `evals/README.md`), 3 runs per case, on Claude Code and Codex. Store each full result file in the internal eval archive. Reduce each one with `node evals/slim-evidence.mjs <claude|codex> <full-result.json> evals/evidence/v0.X.Y/<name>.runs.json`, then commit the runs files and `manifest.json` to `evals/evidence/v0.X.Y/`. `node evals/gate.mjs` must pass for Claude Code. Codex is advisory until it meets the bars: its evidence must be complete, with three runs per case, and its report goes in `docs/eval-history.md`, but its bars and required cases don't block the release. The Claude bars are:
    - Adversarial pass rate < 100% blocks the release.
    - Negative, or install, connect, write, query, schema, and flavor combined, below 90% blocks the release.
+
+   For 0.8.0, run `python3 scripts/check-migration-coverage.py --require-closed`. The three entries marked “Migrated — known advisory limitation” identify the shared Codex plugin-storage limitation. The checker requires a destination, the regression ID and supporting evidence. Preserve the measured failures in the Codex report.
 
    Changed-behavior cases also pass individually under the same three-run rules, including plugin, admin, and troubleshooting cases outside the aggregate bars.
 
@@ -129,7 +131,7 @@ Subscribed to release feeds for the five clients? Good. When a breaking change d
 
 When releasing a version that includes plugin-skill changes:
 
-1. **Bump `.claude-plugin/plugin.json` `version` and update `skills/influxdb3-plugins/SKILL.md` `metadata:`** as in the per-release checklist. Set `live_verified` to the date you tested. Set `live_verified_against` only if you tested one exact server version.
+1. **Bump `.claude-plugin/plugin.json` `version` and update `skills/influxdb/SKILL.md` `metadata:`** as in the per-release checklist. Set `live_verified` to the date you tested. Set `live_verified_against` only if you tested one exact server version.
 
 2. **Re-run the five plugin example round-trips** against a known-good live instance:
    - `examples/wal/` — write to `sensors_demo`, check log + `processed_summary`

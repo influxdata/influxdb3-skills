@@ -9,7 +9,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { runsFromClaude, runsFromCodex } from './gate.mjs';
+import { SUMMARY_FORMAT, runsFromClaude, runsFromCodex } from './gate.mjs';
 
 export const RUNS_FORMAT = 'runs-v1';
 const CODEX_SETTINGS = ['model', 'judgeModel', 'effort', 'judgeEffort', 'verbosity'];
@@ -18,6 +18,10 @@ const CODEX_SETTINGS = ['model', 'judgeModel', 'effort', 'judgeEffort', 'verbosi
 // Evidence from before the identity rules (0.7.0) is slimmed with validateRuns: false.
 export function slimRuns(agent, text, { validateRuns = true } = {}) {
   const result = JSON.parse(text);
+  const isolated = result.format === SUMMARY_FORMAT;
+  if (isolated && (agent !== result.agent || agent !== result.client || result.forcedRead || result.bare)) {
+    throw new Error('release evidence requires matching client identity and unprompted discovery with the candidate installed');
+  }
   let runs;
   if (agent === 'claude') runs = runsFromClaude(result, { validateRuns });
   else if (agent === 'codex') runs = runsFromCodex(result, { validateRuns });
@@ -28,7 +32,9 @@ export function slimRuns(agent, text, { validateRuns = true } = {}) {
     source_sha256: createHash('sha256').update(text).digest('hex'),
     // Older Codex summaries have no effort fields; copy only the settings a summary records,
     // so released evidence still recomputes exactly.
-    ...(agent === 'codex' ? Object.fromEntries(CODEX_SETTINGS.filter((key) => key in result).map((key) => [key, result[key]])) : {}),
+    ...(isolated ? { cli_version: result.cliVersion, skills_tree: result.skills_tree, prompts_blob: result.prompts_blob,
+      artifact_sha256: result.artifact_sha256, harness_sha256: result.harness_sha256 } : {}),
+    ...(agent === 'codex' || isolated ? Object.fromEntries(CODEX_SETTINGS.filter((key) => key in result).map((key) => [key, result[key]])) : {}),
     cases: Object.fromEntries(runs),
   };
 }

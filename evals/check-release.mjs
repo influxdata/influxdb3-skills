@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Plan release verification and validate the evidence consumed by the existing gate.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, appendFileSync } from 'node:fs';
-import { basename, resolve, sep } from 'node:path';
+import { existsSync, readFileSync, realpathSync, appendFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { exportArtifact } from './isolation.mjs';
+import { basename, join, resolve, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { uncitedLiveVerified } from './changelog-claims.mjs';
-import { readPrompts, mergeRuns, score, report } from './gate.mjs';
+import { codexDiscoveryNote, readLedger, readPrompts, mergeRuns, score, report } from './gate.mjs';
 import { RUNS_FORMAT, slimRuns } from './slim-evidence.mjs';
 
 function git(...args) {
@@ -77,6 +79,9 @@ function verify(base, changed) {
   }
   const uncited = uncitedLiveVerified(readFileSync('CHANGELOG.md', 'utf8'), version);
   if (uncited.length) throw new Error(`Live-verified changelog lines must cite a claim ID:\n${uncited.join('\n')}`);
+  if (version === '0.8.0') {
+    execFileSync('python3', ['scripts/check-migration-coverage.py', '--require-closed'], { stdio: 'inherit' });
+  }
   const manifest = JSON.parse(readFileSync(`${dir}/manifest.json`, 'utf8'));
   if (manifest.release !== `v${version}`) throw new Error('manifest release does not match package version');
   for (const [key, path] of [['skills_tree', 'skills'], ['prompts_blob', 'evals/prompts.jsonl']]) {
@@ -97,10 +102,25 @@ function verify(base, changed) {
   if (base) {
     const old = new Map(readPrompts(git('show', `${base}:evals/prompts.jsonl`)).map((p) => [p.id, p]));
     for (const prompt of prompts) {
+      if (prompt.suite === 'capability' && (!old.has(prompt.id) || old.get(prompt.id).suite === 'capability')) continue;
       if (!isDeepStrictEqual(old.get(prompt.id), prompt) && !manifest.required_cases.includes(prompt.id)) {
         throw new Error(`changed prompt must be required: ${prompt.id}`);
       }
     }
+  }
+  const migration = version === '0.8.0';
+  let expectedArtifact;
+  if (migration) {
+    const ledger = readLedger(readFileSync('docs/releases/0.8.0-legacy-coverage.csv', 'utf8'));
+    const missing = ledger.ids.filter((id) => !manifest.required_cases.includes(id));
+    if (missing.length) throw new Error(`manifest omits migration regression cases: ${missing.join(', ')}`);
+    const temp = mkdtempSync(join(tmpdir(), 'release-artifact-'));
+    try {
+      expectedArtifact = exportArtifact(process.cwd(), temp, 'HEAD').sha256;
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+    if (!/^[0-9a-f]{64}$/.test(manifest.harness_sha256 ?? '')) throw new Error('record the frozen harness SHA-256');
   }
   const sections = [];
   let passed = true;
@@ -129,20 +149,26 @@ function verify(base, changed) {
         throw new Error(`${entry.file}: not a ${agent} ${RUNS_FORMAT} file from evals/slim-evidence.mjs`);
       }
       if (result.source_sha256 !== entry.source_sha256) throw new Error(`${entry.file}: source_sha256 does not match the manifest`);
-      if (agent === 'codex' && (result.model !== entry.model || result.judgeModel !== entry.judge)) {
+      if (migration && (result.artifact_sha256 !== expectedArtifact || result.skills_tree !== manifest.skills_tree ||
+          result.prompts_blob !== manifest.prompts_blob || result.harness_sha256 !== manifest.harness_sha256 ||
+          result.cli_version !== entry.cli_version)) {
+        throw new Error(`${entry.file}: measured package, prompts, harness or CLI differs from release provenance`);
+      }
+      if ((agent === 'codex' || migration) && (result.model !== entry.model || result.judgeModel !== entry.judge)) {
         throw new Error(`${entry.file}: result models do not match the manifest`);
       }
       // The Codex runner records its settings; Claude Code's result file doesn't, so the manifest is the record.
-      if (agent === 'codex' && (result.effort !== entry.effort || result.judgeEffort !== entry.judge_effort ||
+      if ((agent === 'codex' || migration) && (result.effort !== entry.effort || result.judgeEffort !== entry.judge_effort ||
           (result.verbosity ?? null) !== (entry.verbosity ?? null))) {
         throw new Error(`${entry.file}: result settings do not match the manifest (effort, judge effort, verbosity)`);
       }
       return new Map(Object.entries(result.cases));
     });
-    const scored = score(prompts, mergeRuns(maps), { requiredCases: manifest.required_cases, minRuns: 3, measuresTrigger: agent === 'claude' });
+    const runs = mergeRuns(maps);
+    const scored = score(prompts, runs, { requiredCases: manifest.required_cases, minRuns: 3, measuresTrigger: agent === 'claude' });
     // Codex is advisory until it meets the bars: its results must be complete, but its bars and required cases don't block.
     passed &&= agent === 'claude' ? scored.pass : scored.incomplete.length === 0;
-    sections.push(report(agent === 'claude' ? 'Claude Code' : 'Codex (advisory)', scored));
+    sections.push(report(agent === 'claude' ? 'Claude Code' : 'Codex (advisory)', scored, agent === 'codex' ? codexDiscoveryNote(prompts, runs) : ''));
   }
   const judgeModelAndEffort = (agent) => `${manifest[agent][0].judge}\0${manifest[agent][0].judge_effort}`;
   if (judgeModelAndEffort('claude') !== judgeModelAndEffort('codex')) throw new Error('claude and codex evidence must use the same judge model and judge effort');
@@ -169,7 +195,7 @@ try {
   } else {
     if (mode !== 'plan') throw new Error('Usage: node evals/check-release.mjs <plan|verify> [--base <ref>] [--release]');
     const run = !base || release || skillChange;
-    const metadata = readFileSync('skills/influxdb3/SKILL.md', 'utf8');
+    const metadata = readFileSync('skills/influxdb/SKILL.md', 'utf8');
     const version = metadata.match(/docs_checked_against: "influxdb3-core ([0-9]+\.[0-9]+\.[0-9]+),/i)?.[1];
     if (run && !version) throw new Error('missing exact Core version in docs_checked_against');
     console.log(JSON.stringify({ run, version, skill_change: skillChange }));
