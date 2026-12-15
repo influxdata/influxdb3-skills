@@ -123,8 +123,15 @@ jobs:
           echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check
           tar -xzf gitleaks.tar.gz gitleaks
       - name: Scan history and working tree
+        env:
+          REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
         run: |
-          ./gitleaks git . --redact --no-banner -c .gitleaks.toml
+          history=()
+          # The internal repository also holds independent experiment branches.
+          if [[ "$REPOSITORY_VISIBILITY" == "internal" ]]; then
+            history+=(--log-opts=HEAD)
+          fi
+          ./gitleaks git . --redact --no-banner -c .gitleaks.toml "${history[@]}"
           ./gitleaks dir . --redact --no-banner -c .gitleaks.toml
 
   links:
