@@ -79,6 +79,8 @@ Internal commits and process-only repository changes do not each require a versi
 
    Changed-behavior cases also pass individually under the same three-run rules, including plugin, admin, and troubleshooting cases outside the aggregate bars.
 
+   After a candidate fails, you can keep its passing evidence instead of rerunning the full suite. Add its runs files to the manifest with `carried_from` set to the candidate commit. Then run three times on the final tree each case that is adversarial or negative, that failed or errored in any candidate run, or whose prompt changed since the candidate. `check-release.mjs` names any case still missing. See the [ADR-0002 amendment](decisions/0002-evals-release-gate.md#2026-12-15-carry-passing-evidence-forward-from-an-earlier-candidate).
+
    A code owner of `evals/evidence/` approves the release PR, and the release-gate workflow checks the evidence.
    The workflow runs for every skill or prompt change, as well as release-labeled PRs, tags, and manual dispatches.
    Its manifest requires:
@@ -87,7 +89,7 @@ Internal commits and process-only repository changes do not each require a versi
    - Full `skills_tree` and `prompts_blob` hashes matching the committed final contents.
    - `required_cases`: unique IDs of changed-behavior eval cases. Every added or modified prompt must be included. Review coverage of unchanged prompts whose supported behavior changed too.
    - `required_cases_reason` if the list is empty, explaining why the skill edit changes no behavior.
-   - Nonempty `claude` and `codex` result lists. Codex results are advisory but must be complete. Each entry records `file` (a `.runs.json` file), `source_sha256` (the full result file's sha256, which the runs file also records), matching full hashes, `runs: 3`, `model`, `judge`, `effort`, `judge_effort`, and `cli_version`. Codex entries also record `verbosity` (`null` for the model default). For Claude Code, `effort` and `judge_effort` are both the `CLAUDE_CODE_EFFORT_LEVEL` the run used. All entries for one agent use the same models and settings, both agents use the same `judge` and `judge_effort` ([ADR-0004](decisions/0004-one-eval-judge.md)), and Codex result files must record the same models, effort, and verbosity.
+   - Nonempty `claude` and `codex` result lists. Codex results are advisory but must be complete. Each entry records `carried_from` if it is carried evidence, and `file` (a `.runs.json` file), `source_sha256` (the full result file's sha256, which the runs file also records), matching full hashes, `runs: 3`, `model`, `judge`, `effort`, `judge_effort`, and `cli_version`. Codex entries also record `verbosity` (`null` for the model default). For Claude Code, `effort` and `judge_effort` are both the `CLAUDE_CODE_EFFORT_LEVEL` the run used. All entries for one agent use the same models and settings, both agents use the same `judge` and `judge_effort` ([ADR-0004](decisions/0004-one-eval-judge.md)), and Codex result files must record the same models, effort, and verbosity.
    - `review_record`: a tracked, nonempty review file, such as `docs/releases/3.12.1.md`.
 
    Every case must have at least three actual samples in each agent's merged results, regardless of the entry's declared run count.

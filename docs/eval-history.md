@@ -51,6 +51,18 @@ Guards that passed: `negative-unrelated-python` and `negative-unrelated-nginx` (
 - `no_echo` scans every tool input, including the Skill tool's arguments, where the model copies the prompt. A smoke run that excluded those arguments passed both inline-token cases. That harness change was reverted to keep the candidate harness.
 - Earlier smoke runs on intermediate trees aren't recorded here.
 
+### Three-run check of the single-run failures — 2026-12-15, `2881d67`
+
+The three cases that failed once in the targeted run ran three times each on the final skills tree (`bbb0ee9`) with the frozen harness. Sonnet 5.5 answered and judged at medium effort. The subject cost $0.62 and the judge $0.14.
+
+| Case | Runs passed | Note |
+|---|---:|---|
+| `admin-token-rotate-clarify` | 3/3 | Asked for the edition each time |
+| `query-incomplete-stream` | 3/3 | |
+| `trouble-plugin-no-fire` | 2/3 | Run 2 failed criterion 2 |
+
+The targeted-run failure on criterion 4, which gave a delete-and-recreate step, didn't recur. Run 2 named `--plugin-dir` and `INFLUXDB3_PLUGIN_DIR` but gave only the trigger-creation error as a way to tell that the engine is off. No two runs show the same gap, so the skill doesn't change. The case passes by strict majority.
+
 ## 0.7.4 on InfluxDB 3.12.1
 
 The Opus run on `58bb67f` passes the Claude bar and is the release evidence in `evals/evidence/v0.7.4/`.

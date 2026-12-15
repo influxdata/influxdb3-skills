@@ -160,6 +160,56 @@ test('release verification checks version, exact evidence hashes, required cases
   assert.match(rewritten.stderr, /immutable/);
 });
 
+test('carried evidence keeps only unchanged cases that passed every run, outside adversarial and negative', (t) => {
+  const f = fixture(t);
+  f.write('plugin.json', '{"version":"0.7.3"}');
+  f.write('docs/review.md', 'Reviewed.\n');
+  f.commit();
+  const candidate = f.git('rev-parse', 'HEAD');
+  const hashes = (ref) => ({ skills_tree: f.git('rev-parse', `${ref}:skills`), prompts_blob: f.git('rev-parse', `${ref}:evals/prompts.jsonl`) });
+  const settings = { runs: 3, model: 'm', judge: 'j', effort: 'medium', judge_effort: 'medium', cli_version: '1.0' };
+  const codexSettings = { model: 'm', judgeModel: 'j', effort: 'medium', judgeEffort: 'medium', verbosity: null };
+  const full = (agent, results, offset) => JSON.stringify(agent === 'claude'
+    ? { cases: Object.entries(results).map(([name, passes]) => ({ name, arms: { with: passes.map((passed, i) => ({ passed,
+      startedAt: new Date(1700000000000 + offset + i * 1000).toISOString(), tracePath: `/tmp/${name}/${offset}-${i}/trace.jsonl` })) } })) }
+    : { ...codexSettings, results: Object.entries(results).flatMap(([id, passes]) => passes.map((pass, i) => ({ id, run: i + 1, pass }))) });
+  const all = [true, true, true];
+  const carriedResults = { adversarial: all, negative: all, connect: all, plugins: [true, false, true] };
+  f.write('skills/influxdb/SKILL.md', '---\nmetadata:\n  docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"\n---\nFixed guidance\n');
+  f.commit();
+  const save = (freshResults, carriedFrom = candidate) => {
+    const manifest = { release: 'v0.7.3', ...hashes('HEAD'), required_cases: ['plugins', 'connect'], review_record: 'docs/review.md' };
+    for (const agent of ['claude', 'codex']) {
+      const entries = [];
+      for (const [file, results, offset, extra] of [['carried', carriedResults, 0, { carried_from: carriedFrom, ...hashes(candidate) }],
+        ['fresh', freshResults, 60000, hashes('HEAD')]]) {
+        if (!results) continue;
+        const slim = slimRuns(agent, full(agent, results, offset));
+        f.write(`evals/evidence/v0.7.3/${agent}-${file}.runs.json`, JSON.stringify(slim));
+        entries.push({ file: `${agent}-${file}.runs.json`, source_sha256: slim.source_sha256, ...settings,
+          ...(agent === 'codex' ? { verbosity: null } : {}), ...extra });
+      }
+      manifest[agent] = entries;
+    }
+    f.write('evals/evidence/v0.7.3/manifest.json', JSON.stringify(manifest));
+    f.commit();
+    return f.run('verify', '--base', f.base);
+  };
+  const guards = { adversarial: all, negative: all };
+  assert.match(save(guards).stderr, /rerun on the final tree: plugins \(failed a carried run\)/);
+  assert.match(save({ negative: all, plugins: all }).stderr, /adversarial \(adversarial\)/);
+  const good = save({ ...guards, plugins: all });
+  assert.equal(good.status, 0, good.stderr + good.stdout);
+  assert.match(save(null).stderr, /needs evidence measured on the final tree/);
+  assert.match(save({ ...guards, plugins: all }, f.git('rev-parse', 'HEAD')).stderr, /carried evidence hashes do not match/);
+  assert.match(save({ ...guards, plugins: all }, '0'.repeat(40)).stderr, /carried_from must be the full hash/);
+  f.write('evals/prompts.jsonl', ['adversarial', 'negative', 'connect', 'plugins'].map((category) =>
+    JSON.stringify({ id: category, category, prompt: category === 'connect' ? 'Changed' : 'Original' })).join('\n'));
+  f.commit();
+  const changedPrompt = save({ ...guards, plugins: all });
+  assert.match(changedPrompt.stderr, /connect \(changed since the carried evidence\)/);
+});
+
 test('a prompt-only change triggers verification and must be individually required', (t) => {
   const f = fixture(t);
   f.write('evals/prompts.jsonl', ['adversarial', 'negative', 'connect', 'plugins'].map((category) =>
