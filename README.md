@@ -204,6 +204,7 @@ Release history is in [`CHANGELOG.md`](CHANGELOG.md).
    The plugin folder ships only Markdown, JSON, YAML, and images, with code inside fenced code blocks.
    `scripts/check-plugin-folder.mjs` enforces this.
    Runnable examples live in [`examples/`](examples/), outside the plugin, and CI runs them.
+   The skill's example pages are built from those files: edit the files, then run `node scripts/sync-example-pages.mjs --write`.
    Follow the evidence rules in [`docs/publishing.md`](docs/publishing.md).
 2. Use full product names, never "Cloud" alone, and keep skill text agent-neutral.
 3. Run the checks in [`TESTING.md`](TESTING.md) for your change.

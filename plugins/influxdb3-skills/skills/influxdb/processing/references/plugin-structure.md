@@ -91,7 +91,7 @@ The official plugin library uses a JSON metadata docstring header to declare the
 
 For Explorer configuration, use the official [plugin metadata requirements](https://github.com/influxdata/influxdb3_plugins/blob/main/REQUIRED_PLUGIN_METADATA.md).
 
-Minimal hello-world plugins don't need the metadata docstring. If a developer plans to share their plugin via the official library or via Explorer's UI, they should add the metadata docstring per the canonical schema before publishing.
+Our hello-world examples in `examples/` do **not** ship full metadata docstrings — they're minimal by design. If a developer plans to share their plugin via the official library or via Explorer's UI, they should add the metadata docstring per the canonical schema before publishing.
 
 ## Plugin configuration via TOML
 
@@ -168,6 +168,8 @@ influxdb3 create trigger \
   --token "$INFLUXDB_ADMIN_TOKEN" \
   my_plugin_trigger
 ```
+
+[`examples/toml-config.md`](../examples/toml-config.md) is a runnable version with staging and verification steps.
 
 ### Parsing produces native types
 

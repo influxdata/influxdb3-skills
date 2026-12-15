@@ -13,7 +13,7 @@
 
 If the token lacks permission to create a database, the diagnostic verifies a permitted query before reporting read-side health. Other database-creation errors fail the check.
 
-Cleanup follows the pattern in [`examples/admin-http/`](../admin-http/README.md#cleanup-is-trapped): if anything fails, the throwaway DB still gets deleted.
+Cleanup runs in a `finally` block: if anything fails, the throwaway DB still gets deleted.
 
 ## Run it
 

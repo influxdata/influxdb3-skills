@@ -1,0 +1,18 @@
+{
+  "description": "Examples that agents read during the 0.8.0 evals. scripts/sync-example-pages.mjs builds a plugin page for each from its README and files. Edit the files here, then run: node scripts/sync-example-pages.mjs --write",
+  "pages": [
+    { "source": "application/python", "page": "application/examples/python.md", "title": "Python hello-world", "files": ["hello.py", ".env.example"] },
+    { "source": "application/http", "page": "application/examples/http.md", "title": "HTTP hello-world with curl", "files": ["hello.sh", ".env.example"] },
+    { "source": "application/admin-python", "page": "application/examples/admin-python.md", "files": ["admin_lifecycle.py", "requirements.txt", ".env.example"] },
+    { "source": "application/diagnose", "page": "application/examples/diagnose.md", "files": ["diagnose.py", "requirements.txt", ".env.example"] },
+    { "source": "application/troubleshooting/admin_token_at_data_plane", "page": "application/examples/troubleshooting/admin-token-at-data-plane.md", "files": ["broken.py", "fixed.py"] },
+    { "source": "application/troubleshooting/silent_auto_create", "page": "application/examples/troubleshooting/silent-auto-create.md", "files": ["broken.py", "fixed.py"] },
+    { "source": "application/troubleshooting/tokens_permissions_parse", "page": "application/examples/troubleshooting/tokens-permissions-parse.md", "files": ["broken.py", "fixed.py"] },
+    { "source": "processing/wal", "page": "processing/examples/wal.md", "files": ["process_writes_hello.py"] },
+    { "source": "processing/scheduled", "page": "processing/examples/scheduled.md", "files": ["process_scheduled_call_hello.py"] },
+    { "source": "processing/request", "page": "processing/examples/request.md", "files": ["process_request_hello.py"] },
+    { "source": "processing/cache_counter", "page": "processing/examples/cache-counter.md", "files": ["counter.py"] },
+    { "source": "processing/multifile_alert", "page": "processing/examples/multifile-alert.md", "files": ["__init__.py", "config.py", "processors.py"] },
+    { "source": "processing/toml_config", "page": "processing/examples/toml-config.md", "files": ["example_toml_config.py", "example_toml_config_scheduler.toml"] }
+  ]
+}

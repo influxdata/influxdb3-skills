@@ -1,6 +1,6 @@
 # Admin HTTP API — Endpoint Reference
 
-This is a summary of the InfluxDB 3 admin endpoints. The HTTP API reference is authoritative.
+This is a summary of the InfluxDB 3 admin endpoints. The HTTP API reference is authoritative. The admin example ([`examples/admin-python.md`](../examples/admin-python.md)) translates from this summary.
 
 > The examples target self-hosted Core and Enterprise. On InfluxDB 3 Cloud, check the operation in the [Cloud API reference](https://docs.influxdata.com/influxdb3/cloud/api/). Use the [product guide](flavors.md) to select the API for another deployment.
 

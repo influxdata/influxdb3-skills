@@ -33,6 +33,12 @@ The validator runs only part of the directory's checks. `scripts/check-plugin-fo
 node scripts/check-plugin-folder.mjs
 ```
 
+The skill's example pages must match the files in `examples/` they're built from. The check fails on any difference. Rebuild with `--write`.
+
+```sh
+node scripts/sync-example-pages.mjs
+```
+
 Each skill must pass the Agent Skills reference validator:
 
 ```sh

@@ -12,8 +12,9 @@ The plugin moves to `plugins/influxdb3-skills/`, so installers copy only the plu
 
 ### Changed
 
-- The plugin ships only Markdown, JSON, YAML, and images. Runnable example code moved to `examples/` in the repository, where CI still runs it. The skill's guidance and references already carried each example's rules, so the skill no longer links to the examples.
-- For an unclear symptom, the skill lists the basic checks in order instead of pointing to the diagnostic script.
+- The plugin ships only Markdown, JSON, YAML, and images. Runnable example code moved to `examples/` in the repository, where CI still runs it.
+- Each example the skill links to is now a Markdown page in the skill, with its code in fenced blocks. A check keeps each page identical to the tested files.
+- The skill no longer links to the HTTP admin lifecycle, the schema example, or the `HEAD /ping` and `table_batches` troubleshooting examples. Agents didn't open them in the 0.8.0 evals, and the references carry the same rules.
 - Manual installs copy the directories under `plugins/influxdb3-skills/skills/`.
 
 ## [0.8.0] — 2026-12-15

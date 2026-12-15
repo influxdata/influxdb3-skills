@@ -24,9 +24,9 @@ If the developer is on binary/source and doesn't have the engine on, walk them t
 
 | Goal | Trigger type | Entry-point | Read |
 |---|---|---|---|
-| Process data as it's written | WAL / data-write | `process_writes` | [`references/trigger-types.md`](references/trigger-types.md) |
-| Run on a schedule | Scheduled | `process_scheduled_call` | [`references/trigger-types.md`](references/trigger-types.md) |
-| Custom HTTP endpoint | HTTP request | `process_request` | [`references/trigger-types.md`](references/trigger-types.md) |
+| Process data as it's written | WAL / data-write | `process_writes` | [`references/trigger-types.md`](references/trigger-types.md) + [`examples/wal.md`](examples/wal.md) |
+| Run on a schedule | Scheduled | `process_scheduled_call` | [`references/trigger-types.md`](references/trigger-types.md) + [`examples/scheduled.md`](examples/scheduled.md) |
+| Custom HTTP endpoint | HTTP request | `process_request` | [`references/trigger-types.md`](references/trigger-types.md) + [`examples/request.md`](examples/request.md) |
 
 All three share the same runtime API. Differences are entry-point signature and trigger-spec syntax.
 
@@ -60,7 +60,7 @@ Rewriting the same point isn't a deduplication guarantee, because overwrites are
 - **Single-file** — one `.py` with the entry-point at module level. `--path` is the filename. Default for hello-worlds and < ~200 lines of logic.
 - **Multi-file** — directory with `__init__.py` containing the entry-point. Use relative imports (`from .processors import ...`). `--path` is the directory.
 
-Full guide: [`references/plugin-structure.md`](references/plugin-structure.md).
+Full guide: [`references/plugin-structure.md`](references/plugin-structure.md). Multi-file example: [`examples/multifile-alert.md`](examples/multifile-alert.md).
 
 ## 6. Install / deploy
 
@@ -148,7 +148,7 @@ For state across plugin executions, use `influxdb3_local.cache`:
 
 Trigger-local by default; pass `use_global=True` to share across triggers. Cleared on server restart — design for cache-cold case.
 
-Patterns (counter, TTL'd API response, lookup table, last-seen timestamp): [`references/state-and-cache.md`](references/state-and-cache.md).
+Patterns (counter, TTL'd API response, lookup table, last-seen timestamp): [`references/state-and-cache.md`](references/state-and-cache.md). Counter example: [`examples/cache-counter.md`](examples/cache-counter.md).
 
 ## 10. Plugin troubleshooting
 

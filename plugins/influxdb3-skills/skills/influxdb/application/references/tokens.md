@@ -8,6 +8,8 @@
 | **Named admin token** | `influxdb3 create token --admin --name <name>` | Admin automation, and application code on Core | The consumer's secret manager or env var |
 | **Scoped resource token** *(Enterprise and InfluxDB 3 Cloud only)* | Created via `--permission` referencing a specific database | Application code: writing data, querying | The application's `INFLUXDB_TOKEN` env var, or its secret manager |
 
+Why an application needs its own token, shown live: [`examples/troubleshooting/admin-token-at-data-plane.md`](../examples/troubleshooting/admin-token-at-data-plane.md).
+
 ## InfluxDB 3 Core: admin tokens only
 
 - InfluxDB 3 Core has no resource tokens and no RBAC.
@@ -86,7 +88,7 @@ The CLI internally queries `system.tokens` under `_internal`. Equivalent SQL:
 SELECT * FROM system.tokens;
 ```
 
-> **Filtering by name? Bind it, don't interpolate.** Token names are user-chosen, so `WHERE name = '<name>'` built by string-concatenation is a SQL-injection vector. Pass the name as a bound parameter (`WHERE name = $name` with a `params`/`query_parameters` object) — see [`references/querying.md` → "Parameterize user input"](querying.md#parameterize-user-input--always).
+> **Filtering by name? Bind it, don't interpolate.** Token names are user-chosen, so `WHERE name = '<name>'` built by string-concatenation is a SQL-injection vector. Pass the name as a bound parameter (`WHERE name = $name` with a `params`/`query_parameters` object) — see [`references/querying.md` → "Parameterize user input"](querying.md#parameterize-user-input--always) and the [admin lifecycle example](../examples/admin-python.md).
 
 > Enterprise returns a JSON-encoded array in the `permissions` column. On Core 3.12.3, admin tokens return the literal wildcard `*:*:*`. See [`references/admin-http-api.md` → "List tokens"](admin-http-api.md#list-tokens--use-sql-on-systemtokens).
 

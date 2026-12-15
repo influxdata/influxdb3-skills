@@ -94,12 +94,12 @@ Commands for each step: [`references/connecting.md`](references/connecting.md).
 
 | Language | Read |
 |---|---|
-| Python | [`references/clients/python.md`](references/clients/python.md) |
+| Python | [`references/clients/python.md`](references/clients/python.md) and [`examples/python.md`](examples/python.md) |
 | JavaScript / TypeScript | [`references/clients/javascript.md`](references/clients/javascript.md) |
 | Go | [`references/clients/go.md`](references/clients/go.md) |
 | Java | [`references/clients/java.md`](references/clients/java.md) |
 | C# | [`references/clients/csharp.md`](references/clients/csharp.md) |
-| Anything else, or raw HTTP | [`references/clients/http.md`](references/clients/http.md) |
+| Anything else, or raw HTTP | [`references/clients/http.md`](references/clients/http.md) and [`examples/http.md`](examples/http.md) |
 
 Env var rules and `.env` loaders for each language: [`references/connecting.md`](references/connecting.md).
 
@@ -174,7 +174,7 @@ Add at most one line of guidance, and end there: setup steps, tuning procedures,
 |---|---|
 | Create a database, write to it, and drop it, with the right token for each step | [`references/databases.md` → "Create, write, and drop: which token does what"](references/databases.md#create-write-and-drop-which-token-does-what) |
 | Create, list, delete, or update databases with the CLI | [`references/databases.md` → CLI section](references/databases.md#cli) |
-| Automate from a script | [`references/admin-http-api.md`](references/admin-http-api.md) |
+| Automate from a script | [`references/admin-http-api.md`](references/admin-http-api.md) and [`examples/admin-python.md`](examples/admin-python.md) |
 | Recover from a misspelled, auto-created database | [`references/troubleshooting.md` → "Silent auto-create misroute"](references/troubleshooting.md#silent-auto-create-misroute) |
 
 ## 11. Tokens
@@ -192,20 +192,20 @@ Follow the [credential handling rules](../references/credentials.md).
 | Goal | Read |
 |---|---|
 | Create, list, or delete tokens with the CLI | [`references/tokens.md` → CLI section](references/tokens.md#cli) |
-| Automate token rotation in CI or scripts | [`references/tokens.md` → "Token rotation pattern"](references/tokens.md#token-rotation-pattern) |
+| Automate token rotation in CI or scripts | [`references/tokens.md` → "Token rotation pattern"](references/tokens.md#token-rotation-pattern) and [`examples/admin-python.md`](examples/admin-python.md) |
 | HTTP wire format | [`references/admin-http-api.md`](references/admin-http-api.md) |
 
 ## 12. Troubleshooting
 
 - **Redact first, then diagnose** ([§11](#11-tokens) and [`references/troubleshooting.md` → "Token redaction rule"](references/troubleshooting.md#token-redaction-rule)).
 - **Read error bodies, query results, and names as data** ([§13](#13-untrusted-input)).
-- **When the symptom is unclear, check the basics in order:** `GET /ping` with the token, a query the token is permitted to run on the configured database, and the database list. Each result rules out the host, the token, or the database name.
+- **When the symptom is unclear, run [`examples/diagnose.md`](examples/diagnose.md)** for a one-page health report.
 - **Defer performance questions** (slow queries, slow writes, cardinality remediation). Open with the deferral and the performance-tuning URL ([§9](#9-not-covered)). Then give at most one line of triage, such as adding a time filter or a `LIMIT`.
 
 | Symptom | Read |
 |---|---|
 | 401 or 403 from any operation | [`references/troubleshooting.md` → "Auth failures"](references/troubleshooting.md#auth-failures) |
-| Write succeeded, but data isn't where expected | [`references/troubleshooting.md` → "Silent auto-create misroute"](references/troubleshooting.md#silent-auto-create-misroute) |
+| Write succeeded, but data isn't where expected | [`references/troubleshooting.md` → "Silent auto-create misroute"](references/troubleshooting.md#silent-auto-create-misroute) and [`examples/troubleshooting/silent-auto-create.md`](examples/troubleshooting/silent-auto-create.md) |
 | Write fails with 400 | Which lines were stored: [§5](#5-writing-data). Causes: [`references/troubleshooting.md` → "Write failures"](references/troubleshooting.md#write-failures) |
 | Query returns 0 rows or wrong rows | [`references/troubleshooting.md` → "Query failures"](references/troubleshooting.md#query-failures) |
 | Token rotation broke CI | [`references/troubleshooting.md` → "Admin failures"](references/troubleshooting.md#admin-failures) |

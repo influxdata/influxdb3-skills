@@ -96,6 +96,7 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: node scripts/check-plugin-folder.mjs
+      - run: node scripts/sync-example-pages.mjs
 
   file-links:
     name: Linked file references

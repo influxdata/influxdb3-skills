@@ -61,7 +61,7 @@ If the developer pastes something that looks like a token, anywhere in the conve
    Pass `--token` explicitly. See [`quirks.md` entry 5](quirks.md#5-the-influxdb3-cli-doesnt-read-influxdb_token).
 3. Is the host correct? See [HTTP 404 — host](#http-404--host).
 4. Was the token recently rotated? See [Token rotation aftermath](#token-rotation-aftermath).
-5. Is the token still valid? Check a permitted operation on the configured host and database.
+5. Is the token still valid? Check a permitted operation on the configured host and database. The [diagnostic toolkit](../examples/diagnose.md) describes its read-side and round-trip checks.
 
 **Fix:** set the missing variable or pass `--token`; load `.env` if it isn't loaded; rotate the token if it's exposed.
 

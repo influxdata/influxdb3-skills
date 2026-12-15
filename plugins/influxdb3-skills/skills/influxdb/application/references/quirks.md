@@ -26,7 +26,7 @@ Since 3.10 you can opt out of authorization for these routes with `--disable-aut
 
 **What you'll see:** A write to a database name that doesn't exist returns 200/204 success. The data lands in a brand-new database with that exact (possibly typo'd) name.
 
-**What to do:** Diagnose and recover with [`references/troubleshooting.md` → "Silent auto-create misroute"](troubleshooting.md#silent-auto-create-misroute).
+**What to do:** Diagnose and recover with [`references/troubleshooting.md` → "Silent auto-create misroute"](troubleshooting.md#silent-auto-create-misroute). Demo: [`examples/troubleshooting/silent-auto-create.md`](../examples/troubleshooting/silent-auto-create.md).
 
 ---
 
@@ -36,7 +36,7 @@ Since 3.10 you can opt out of authorization for these routes with `--disable-aut
 
 **Why:** On Enterprise, the `permissions` column in `system.tokens` contains a JSON-encoded string like `"[\"db:gf_ha:read\", \"db:gf_ha:write\"]"`, not as a native array. The CLI rendering and JSON-API responses serialize it as a literal string.
 
-**What to do:** On Core 3.12.3, an admin token returns the literal wildcard `*:*:*`. Handle that value before parsing an Enterprise JSON array.
+**What to do:** On Core 3.12.3, an admin token returns the literal wildcard `*:*:*`. Handle that value before parsing an Enterprise JSON array. Demo: [`examples/troubleshooting/tokens-permissions-parse.md`](../examples/troubleshooting/tokens-permissions-parse.md).
 
 ```python
 import json
@@ -76,7 +76,7 @@ influxdb3 query --database sensors --token "$INFLUXDB_TOKEN" "SELECT 1"
 
 **Why:** Core has admin tokens only. See [`references/tokens.md` → "InfluxDB 3 Core: admin tokens only."](tokens.md#influxdb-3-core-admin-tokens-only)
 
-**What to do:** Detect the flavor ([`references/flavor-detection.md`](flavor-detection.md)) before generating admin code.
+**What to do:** Detect the flavor ([`references/flavor-detection.md`](flavor-detection.md)) before generating admin code. The [admin lifecycle example](../examples/admin-python.md) requires Enterprise or InfluxDB 3 Cloud.
 
 ---
 
@@ -154,3 +154,4 @@ See [Overwrites are not deterministic](https://docs.influxdata.com/influxdb3/ent
 
 - App-side troubleshooting: [`references/troubleshooting.md`](troubleshooting.md)
 - Plugin-side behaviors and troubleshooting: the Processing Engine guide → [`references/troubleshooting.md`](../../processing/references/troubleshooting.md)
+- [Diagnostic toolkit](../examples/diagnose.md)

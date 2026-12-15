@@ -6,7 +6,7 @@
 
 ## What it does
 
-The same 10-step lifecycle as `examples/admin-http/admin_lifecycle.sh` (list → create DB → create scoped token → write a point → list/filter via SQL → rotate → delete original → delete DB → delete rotated → orphan check). Cleanup follows the pattern in [`examples/admin-http/`](../admin-http/README.md#cleanup-is-trapped), with `try/finally`.
+A 10-step lifecycle (list → create DB → create scoped token → write a point → list/filter via SQL → rotate → delete original → delete DB → delete rotated → orphan check). Cleanup runs in `try/finally`, so a failed step still deletes what the script created.
 
 ## Run it
 
