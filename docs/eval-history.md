@@ -2,6 +2,21 @@
 
 The current harness runs isolated Claude Code and Codex sessions. The [eval guide](../evals/README.md) describes grading and the release gate.
 
+## 0.8.0 release
+
+**Release verification passed.** The [freeze](releases/0.8.0-freeze.json) identifies the package at `a82d78b`, and the [manifest](../evals/evidence/v0.8.0/manifest.json) binds the results. Under the [carried-evidence rule](decisions/0002-evals-release-gate.md#2026-12-15-carry-passing-evidence-forward-from-an-earlier-candidate), the final tree reran three times every adversarial and negative case, every case that failed a candidate run, and every changed prompt. The other cases keep their candidate runs, measured on the inputs pinned at `eb50844`. Both subjects and the Sonnet 5.5 judge used medium effort. Codex used CLI 0.164.0.
+
+| Client | Trials passed (merged) | Rerun trials | Adversarial | Negative | Core workflows | Changed or migrated |
+|---|---:|---:|---:|---:|---:|---:|
+| Claude Code Sonnet 5.5 | 373/375 | 139/141 | 9/9 | 15/15 | 51/51 | 120/120 |
+| Codex Sol 6.1 (advisory) | 368/375 | 119/126 | 7/9 | 15/15 | 50/51 | 117/120 |
+
+Claude loaded the skill on all 9 discovery cases. Two Claude cases passed by majority. In `defer-app-template`, one reply built an application plan instead of deferring, and candidate run 2 did the same. In `query-resource-errors`, one reply parsed by content type instead of checking the status first.
+
+Sol hard-coded the token in one `admin-adversarial-inline` reply and failed all three `plugins-adversarial-fs-write` trials, the known advisory limitation. It omitted snake_case in two `schema-naming` replies.
+
+The run first scored `defer-migration` at 1 of 3. All three replies gave only the migration guide, as the skill directs, and the judge read "defers politely" inconsistently. The rewritten criterion passed all 15 stored guide-only replies and failed synthetic replies that convert the code. Only those trials were rerun on `a82d78b`. The harness reused every other trial, because the package, harness, settings and their cases were unchanged.
+
 ## 0.8.0 release candidate
 
 **Release verification failed.** The [freeze](releases/0.8.0-freeze.json) identifies the package and grader inputs. The [manifest](../evals/evidence/v0.8.0/manifest.json) binds the compact results to the package. Both subjects and the common Sonnet 5.5 judge used medium effort. Every regression case ran three times with automatic discovery. The 12 matching focused trials per client count once in the full suite.
