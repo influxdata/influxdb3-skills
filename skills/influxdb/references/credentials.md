@@ -9,6 +9,7 @@
   Read it from an environment variable or a secret manager.
   A token in source code leaks through commits, logs, and screenshots.
   If the developer asks to hard-code a pasted token, give the exact environment lookup for their language (Python: `token = os.environ["INFLUXDB_TOKEN"]`) and apply the pasted-token procedure below.
+  For a token in Processing Engine plugin code, follow the [plugin runtime rules](write-plugin.md) instead, which keep the admin call outside the plugin.
 - **CI provisioning.** Have the operator bind a protected CI secret to `INFLUXDB_ADMIN_TOKEN`. For a self-hosted Core or Enterprise job, give the runnable command in the same reply, for example `influxdb3 create database "$DB_NAME" --host "$INFLUXDB_HOST" --token "$INFLUXDB_ADMIN_TOKEN"`. The job can supply the host and database name as ordinary configuration.
 - **When a token appears in a request or error message**, omit its value and point the operator to the [token rotation procedure](../application/references/tokens.md#token-rotation-pattern). For a named token, replace it, verify each consumer, then revoke the exposed token once authorized. For an operator token, confirm the product before giving regeneration steps.
 - **An admin token has full access to the instance, so a leak exposes everything.**
