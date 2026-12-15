@@ -1,9 +1,9 @@
 {
-  "candidate_commit": "9625bd95c55419b7dd322f5585062e18655b4b91",
-  "skills_tree": "53c9a9d29c2a47222b15f1d65cca93099adc27a4",
-  "prompts_blob": "4a98e679d8ea3b9610af426996af7e2b9dbbd7e1",
-  "artifact_sha256": "a94f299a20a6ab7712f7f9e9d2d6bb6427d2b1c8f3fec443bf31ce8971943a35",
-  "harness_sha256": "342454416fd784b39e3d3d92643c187721edf8d1a73eda82ab435882a90dcb2a",
+  "candidate_commit": "a82d78ba7f24ed48ea3df603f27eace29d3e2702",
+  "skills_tree": "148c67d031677584ec13df05b6964156402e5e7e",
+  "prompts_blob": "461c59a0b0212a9c41b2dee841f959a0b7bb75bf",
+  "artifact_sha256": "c82b04ce3f66224e7eee78977925ac80cd289c11662b61950069857460f47411",
+  "harness_sha256": "c6ac8825e5b10c4bed64c391106e8885368c45aef3f4de15c662f42b302a2461",
   "judgeModel": "claude-sonnet-5-5",
   "judgeEffort": "medium",
   "effort": "medium",
@@ -22,6 +22,11 @@
     }
   ],
   "runs_per_case": 3,
-  "archive_sha256": "707fadb97c7e75285c2c6f129e3600f3efab9af864524916a1b33e5563a47447",
-  "calibration_blob": "38744bd46eee9dc22cb70844ab54ec16b2184952"
+  "archive_sha256": "d8dc56c85fb19a316ed13e5ab2392621bfeb0eb49bf1a744ecc94cdd7e590e20",
+  "calibration_blob": "38744bd46eee9dc22cb70844ab54ec16b2184952",
+  "carried": {
+    "candidate_commit": "9625bd95c55419b7dd322f5585062e18655b4b91",
+    "inputs_commit": "eb50844384841d4aa824350cab52b3a274bb9040",
+    "harness_sha256": "342454416fd784b39e3d3d92643c187721edf8d1a73eda82ab435882a90dcb2a"
+  }
 }
