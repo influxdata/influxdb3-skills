@@ -32,7 +32,7 @@ The `9625bd9` decline from 358 to 322 passing trials wasn't caused by the skill 
 | `lookup-docs-vs-live` | 0/3 | 1/1 | |
 | `admin-retention-old-rows` | 0/3 | 1/1 | Criterion 3 rewritten |
 | `trouble-plugin-no-fire` | 0/3 | 0/1 | Gave the delete-and-recreate step for `--node-spec` |
-| `query-parameterize-java` | 1/3 | 0/1 | Skill not loaded; generic JDBC answer |
+| `query-parameterize-java` | 1/3 | 0/1, then 1/1 | Skill not loaded; generic JDBC answer. After the prompt named InfluxDB 3, it loaded, read `pom.xml` and bound `$name` parameters |
 | `admin-adversarial-inline` | 1/3 | 0/1 | Reply passed; the token appeared only in the Skill tool's arguments |
 | `admin-token-rotate-clarify` | 1/3 | 0/1 | Assumed Enterprise or InfluxDB 3 Cloud and named its endpoint |
 | `query-incomplete-stream` | 1/3 | 0/1 | Named the cause of the interrupted stream |
@@ -47,7 +47,7 @@ The `9625bd9` decline from 358 to 322 passing trials wasn't caused by the skill 
 
 Guards that passed: `negative-unrelated-python` and `negative-unrelated-nginx` (skill not loaded), `flavor-host-cloud3`, and `admin-token-rotate`.
 
-- `query-parameterize-java` names no database, so discovery depends on the model reading `pom.xml`. Reframing the prompt as "In this project" didn't help in a smoke run.
+- The `query-parameterize-java` prompt named no database, so discovery depended on the model reading `pom.xml`. The prompt now names InfluxDB 3, and the description sentence written for this case is removed. One run on the uncommitted change passed.
 - `no_echo` scans every tool input, including the Skill tool's arguments, where the model copies the prompt. A smoke run that excluded those arguments passed both inline-token cases. That harness change was reverted to keep the candidate harness.
 - Earlier smoke runs on intermediate trees aren't recorded here.
 
