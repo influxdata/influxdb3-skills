@@ -17,6 +17,7 @@ connected_endpoint:
   probe: Send GET /ping to the intended host. If an unauthenticated request returns 401, retry on that host with its configured bearer credential.
   evidence: Read the product_name and version in a successful JSON response, or the x-influxdb-build and x-influxdb-version headers. If the body is empty or is not a JSON object, use the headers. Check that the edition and major version agree when both sources are available.
   clustered: A successful ping with x-influxdb-version equal to influxqlbridged-development is the product detector’s InfluxDB Clustered signature. Use https://docs.influxdata.com/influxdb3/clustered/ for its database operations.
+  legacy: x-influxdb-build Enterprise with a 1.x x-influxdb-version is InfluxDB Enterprise v1, which has no /api/v3 endpoints. Its docs are at https://docs.influxdata.com/enterprise_influxdb/v1/
   unresolved: If the response supplies only a numeric version, the signals conflict, or authentication fails, keep the edition unknown. Ask for the configured product name or operator confirmation. Permission and route status codes do not identify the edition.
 products:
   influxdb-3-core:

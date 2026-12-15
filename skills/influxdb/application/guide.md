@@ -147,9 +147,9 @@ For anything this skill doesn't cover, such as a recent client API change, a les
 **Look up flags, defaults, limits, and endpoints in the docs for the developer's product and version;** they change between releases.
 `influxdb3 <command> --help` shows which flags the binary accepts, but its descriptions and defaults can be wrong.
 
-**Trust the docs until observed behavior contradicts them.**
-Then report what the server did, with the product and version, as a difference from the docs.
-When only `--help` disagrees with the docs, neither is proven: say so, recommend a behavior test or a question to InfluxData support, and suggest reporting the discrepancy.
+**When `--help` and the docs disagree, neither is proven.**
+Say so, recommend a behavior test or a question to InfluxData support, and suggest reporting the discrepancy.
+When observed behavior differs from the docs, report what the server did, with the product and version, as a difference from the docs.
 
 ## 9. Not covered
 

@@ -23,7 +23,7 @@ client = InfluxDBClient3(
 
 ## Write a batch (line protocol)
 
-For a historical backfill, read the timestamp units from the input, set matching write precision, and send the original event timestamps in [bounded batches](../writing.md#batching-rule).
+For a historical backfill, read the timestamp units from the input and pass the matching precision to each write, for example `client.write(record=points, write_precision="s")` for Unix seconds. Send the original event timestamps in [bounded batches](../writing.md#batching-rule).
 
 This example generates one reading per second. In an application, use each reading's recorded event time.
 

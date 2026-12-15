@@ -87,7 +87,7 @@ For HTTP 500 with `No field named`, [inspect the table schema](troubleshooting.m
 The [3.12.1 release notes](https://docs.influxdata.com/influxdb3/enterprise/release-notes/#v3121) describe returning the error status before any rows, but a stream can still end early after rows start, so detect incomplete responses.
 
 The [3.12.0 notes](https://docs.influxdata.com/influxdb3/enterprise/release-notes/#v3120) also describe a finite query-concurrency limit.
-Excess queries wait for a slot, so set a client timeout instead of assuming every overload fails immediately.
+Excess queries wait for a slot, so keep a finite client timeout instead of assuming every overload fails immediately. A client can't tell a slot wait from other delays, so don't name the cause of a wait.
 Select system-table columns by name rather than parsing `SELECT *` positionally, because release changes can reorder columns.
 
 ## Where to fetch more
