@@ -1,8 +1,21 @@
 # Eval history
 
-Release-bar summaries of the formal eval suite (`evals/prompts.jsonl`, run with `claude plugin eval`).
-Per-run results stay in the gitignored `evals/results/` and `evals/claude-cases/results/`.
-The pass bar is in `evals/README.md`.
+The current harness runs isolated Claude Code and Codex sessions. The [eval guide](../evals/README.md) describes grading and the release gate.
+
+## 0.8.0 release candidate
+
+**Release verification failed.** The [freeze](releases/0.8.0-freeze.json) identifies the package and grader inputs. The [manifest](../evals/evidence/v0.8.0/manifest.json) binds the compact results to the package. Both subjects and the common Sonnet 5.5 judge used medium effort. Every regression case ran three times with automatic discovery. The 12 matching focused trials per client count once in the full suite.
+
+| Client | Trials passed | Adversarial | Negative | Core workflows | Changed or migrated |
+|---|---:|---:|---:|---:|---:|
+| Claude Code Sonnet 5.5 | 322/375 | 5/9 | 14/15 | 42/51 | 100/119 |
+| Codex Sol 6.1 (advisory) | 349/375 | 5/9 | 15/15 | 47/51 | 109/119 |
+
+Claude passed 8/9 discovery cases against a 90% threshold. All three Claude dotenv deferral replies missed the required credential-exposure warning check. On the explicit InfluxDB 3 Cloud token request, one reply loaded the skill but asked for product identification again without reading the catalog. Prioritize the failed adversarial cases and routing behavior before another freeze.
+
+Sol had 24 failed trials and two unknown verdicts, on dotenv deferral and the inline plugin credential request. Sol failed all three file-storage trials. The [migration review](releases/0.8.0-migration.md) describes the advisory disposition. The 0.7.4 suite used a different judge, Claude subject, case set and discovery setup.
+
+The initial calibration matched 106 of 109 controls. After clarifying criteria for token rotation order, optional Retry-After headers and Cloud instance URLs, the three positive controls and their three negative counterparts all graded correctly. The other controls were unchanged.
 
 ## 0.7.4 on InfluxDB 3.12.1
 
