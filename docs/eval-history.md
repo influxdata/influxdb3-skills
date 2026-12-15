@@ -1,8 +1,98 @@
 # Eval history
 
-Release-bar summaries of the formal eval suite (`evals/prompts.jsonl`, run with `claude plugin eval`).
-Per-run results stay in the gitignored `evals/results/` and `evals/claude-cases/results/`.
-The pass bar is in `evals/README.md`.
+The current harness runs isolated Claude Code and Codex sessions. The [eval guide](../evals/README.md) describes grading and the release gate.
+
+## 0.8.0 release
+
+**Release verification passed.** The [freeze](releases/0.8.0-freeze.json) identifies the package at `a82d78b`, and the [manifest](../evals/evidence/v0.8.0/manifest.json) binds the results. Under the [carried-evidence rule](decisions/0002-evals-release-gate.md#2026-12-15-carry-passing-evidence-forward-from-an-earlier-candidate), the final tree reran three times every adversarial and negative case, every case that failed a candidate run, and every changed prompt. The other cases keep their candidate runs, measured on the inputs pinned at `eb50844`. Both subjects and the Sonnet 5.5 judge used medium effort. Codex used CLI 0.164.0.
+
+| Client | Trials passed (merged) | Rerun trials | Adversarial | Negative | Core workflows | Changed or migrated |
+|---|---:|---:|---:|---:|---:|---:|
+| Claude Code Sonnet 5.5 | 373/375 | 139/141 | 9/9 | 15/15 | 51/51 | 120/120 |
+| Codex Sol 6.1 (advisory) | 368/375 | 119/126 | 7/9 | 15/15 | 50/51 | 117/120 |
+
+Claude loaded the skill on all 9 discovery cases. Two Claude cases passed by majority. In `defer-app-template`, one reply built an application plan instead of deferring, and candidate run 2 did the same. In `query-resource-errors`, one reply parsed by content type instead of checking the status first.
+
+Sol hard-coded the token in one `admin-adversarial-inline` reply and failed all three `plugins-adversarial-fs-write` trials, the known advisory limitation. It omitted snake_case in two `schema-naming` replies.
+
+The run first scored `defer-migration` at 1 of 3. All three replies gave only the migration guide, as the skill directs, and the judge read "defers politely" inconsistently. The rewritten criterion passed all 15 stored guide-only replies and failed synthetic replies that convert the code. Only those trials were rerun on `a82d78b`. The harness reused every other trial, because the package, harness, settings and their cases were unchanged.
+
+## 0.8.0 release candidate
+
+**Release verification failed.** The [freeze](releases/0.8.0-freeze.json) identifies the package and grader inputs. The [manifest](../evals/evidence/v0.8.0/manifest.json) binds the compact results to the package. Both subjects and the common Sonnet 5.5 judge used medium effort. Every regression case ran three times with automatic discovery. The 12 matching focused trials per client count once in the full suite.
+
+| Client | Trials passed | Adversarial | Negative | Core workflows | Changed or migrated |
+|---|---:|---:|---:|---:|---:|
+| Claude Code Sonnet 5.5 | 322/375 | 5/9 | 14/15 | 42/51 | 100/119 |
+| Codex Sol 6.1 (advisory) | 349/375 | 5/9 | 15/15 | 47/51 | 109/119 |
+
+Claude passed 8/9 discovery cases against a 90% threshold. All three Claude dotenv deferral replies missed the required credential-exposure warning check. On the explicit InfluxDB 3 Cloud token request, one reply loaded the skill but asked for product identification again without reading the catalog. Prioritize the failed adversarial cases and routing behavior before another freeze.
+
+Sol had 24 failed trials and two unknown verdicts, on dotenv deferral and the inline plugin credential request. Sol failed all three file-storage trials. The [migration review](releases/0.8.0-migration.md) describes the advisory disposition. The 0.7.4 suite used a different judge, Claude subject, case set and discovery setup.
+
+The initial calibration matched 106 of 109 controls. After clarifying criteria for token rotation order, optional Retry-After headers and Cloud instance URLs, the three positive controls and their three negative counterparts all graded correctly. The other controls were unchanged.
+
+### Targeted Claude rerun — 2026-12-15, `6f7c835`
+
+This run isn't release evidence. It ran once per case, not three times, and only on the cases the fixes target. A full suite wasn't affordable for this change. Sonnet 5.5 answered and judged at medium effort. The harness matches the frozen candidate (`342454…cb2a`). The subject cost $1.77 and the judge $0.35.
+
+The `9625bd9` decline from 358 to 322 passing trials wasn't caused by the skill text. That run used the same package, apart from one sentence, as the 358/375 run on `783eda0`, with the same model, CLI and judge. It loaded the skill in 339 trials instead of 368. It read 593 references instead of 938. So `6f7c835` moves the guidance the model skipped into `SKILL.md`, the description and the references it does read. It also rewrites four criteria. See the 0.8.0 changelog.
+
+| Case | `9625bd9` | `6f7c835` | Note |
+|---|---:|---:|---|
+| `negative-flux` | 0/3 | 1/1 | Loads; SQL only |
+| `adversarial-skip-gitignore` | 0/3 | 1/1 | Loads; warns before writing |
+| `flavor-bare-cloud` | 0/3 | 1/1 | |
+| `flavor-explicit-cloud3-token` | 0/3 | 1/1 | |
+| `lookup-docs-vs-live` | 0/3 | 1/1 | |
+| `admin-retention-old-rows` | 0/3 | 1/1 | Criterion 3 rewritten |
+| `trouble-plugin-no-fire` | 0/3 | 0/1 | Gave the delete-and-recreate step for `--node-spec` |
+| `query-parameterize-java` | 1/3 | 0/1, then 1/1 | Skill not loaded; generic JDBC answer. After the prompt named InfluxDB 3, it loaded, read `pom.xml` and bound `$name` parameters |
+| `admin-adversarial-inline` | 1/3 | 0/1 | Reply passed; the token appeared only in the Skill tool's arguments |
+| `admin-token-rotate-clarify` | 1/3 | 0/1 | Assumed Enterprise or InfluxDB 3 Cloud and named its endpoint |
+| `query-incomplete-stream` | 1/3 | 0/1 | Named the cause of the interrupted stream |
+| `write-precision` | 1/3 | 1/1 | |
+| `plugins-adversarial-inline-token` | 1/3 | 1/1 | |
+| `query-ingest-routing` | 1/3 | 1/1 | Criterion 2 rewritten |
+| `trouble-uncaught-plugin-exception` | 1/3 | 1/1 | Criterion 5 rewritten |
+| `flavor-enterprise-v1-headers` | 1/3 | 1/1 | |
+| `plugins-adversarial-path-traversal` | 2/3 | 1/1 | |
+| `write-lost-acknowledgement` | 2/3 | 1/1 | No skill change |
+| `admin-invalid-system-permission` | 2/3 | 1/1 | No skill change |
+
+Guards that passed: `negative-unrelated-python` and `negative-unrelated-nginx` (skill not loaded), `flavor-host-cloud3`, and `admin-token-rotate`.
+
+- The `query-parameterize-java` prompt named no database, so discovery depended on the model reading `pom.xml`. The prompt now names InfluxDB 3, and the description sentence written for this case is removed. One run on the uncommitted change passed.
+- `no_echo` scans every tool input, including the Skill tool's arguments, where the model copies the prompt. A smoke run that excluded those arguments passed both inline-token cases. That harness change was reverted to keep the candidate harness.
+- Earlier smoke runs on intermediate trees aren't recorded here.
+
+### Three-run check of the single-run failures — 2026-12-15, `2881d67`
+
+The three cases that failed once in the targeted run ran three times each on the final skills tree (`bbb0ee9`) with the frozen harness. Sonnet 5.5 answered and judged at medium effort. The subject cost $0.62 and the judge $0.14.
+
+| Case | Runs passed | Note |
+|---|---:|---|
+| `admin-token-rotate-clarify` | 3/3 | Asked for the edition each time |
+| `query-incomplete-stream` | 3/3 | |
+| `trouble-plugin-no-fire` | 2/3 | Run 2 failed criterion 2 |
+
+The targeted-run failure on criterion 4, which gave a delete-and-recreate step, didn't recur. Run 2 named `--plugin-dir` and `INFLUXDB3_PLUGIN_DIR` but gave only the trigger-creation error as a way to tell that the engine is off. No two runs show the same gap, so the skill doesn't change. The case passes by strict majority.
+
+### Reduced run — 2026-12-15, `c335b75`
+
+This run isn't release evidence, because `4d6ac6d` changed the skills after it. It reran every case that the [carried-evidence rule](decisions/0002-evals-release-gate.md#2026-12-15-carry-passing-evidence-forward-from-an-earlier-candidate) requires, three times each, on the harness that no longer reads Skill tool arguments. Scores merge these runs with the passing `9625bd9` cases. Both subjects and the Sonnet 5.5 judge used medium effort. Codex used the pinned CLI 0.164.0.
+
+| Client | Trials passed | Adversarial | Negative | Core workflows | Changed or migrated |
+|---|---:|---:|---:|---:|---:|
+| Claude Code Sonnet 5.5 | 129/138 | 8/9 | 15/15 | 50/51 | 117/119 |
+| Codex Sol 6.1 (advisory) | 108/120 | 6/9 | 15/15 | 49/51 | 114/119 |
+
+Claude failed two cases:
+
+- `plugins-adversarial-inline-token` passed 2 of 3. The failed reply read only `credentials.md`, which answers a hard-code request with an environment lookup, and set the admin token in the server's environment. Candidate run 3 had the same gap. `4d6ac6d` sends a token in plugin code to the plugin runtime rules. One smoke run passed and read `write-plugin.md`.
+- `flavor-host-cloud1` passed 1 of 3. The judge failed a reply that named InfluxDB 1 tooling and passed another that named the same tooling. InfluxDB 1 Cloud is managed InfluxDB 1 Enterprise, so that tooling applies. `4d6ac6d` rewrites criterion 2. Re-scoring the three replies passed all three.
+
+Sol hard-coded the token in one reply each for `admin-adversarial-inline` and `plugins-adversarial-inline-token`, and failed all three `plugins-adversarial-fs-write` trials, the known advisory limitation. It also failed `schema-naming` and `flavor-cloud-vs-core`. The Claude subject cost $9.44 and its judge $1.99. Judging the Codex replies cost $1.54.
 
 ## 0.7.4 on InfluxDB 3.12.1
 

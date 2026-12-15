@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Plan release verification and validate the evidence consumed by the existing gate.
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, appendFileSync } from 'node:fs';
-import { basename, resolve, sep } from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, realpathSync, appendFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { exportArtifact } from './isolation.mjs';
+import { basename, join, resolve, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { uncitedLiveVerified } from './changelog-claims.mjs';
-import { readPrompts, mergeRuns, score, report } from './gate.mjs';
+import { codexDiscoveryNote, readLedger, readPrompts, mergeRuns, score, report } from './gate.mjs';
 import { RUNS_FORMAT, slimRuns } from './slim-evidence.mjs';
 
 function git(...args) {
@@ -63,6 +65,33 @@ function immutableEvidence(base, changed) {
   }
 }
 
+function artifactAt(ref) {
+  const temp = mkdtempSync(join(tmpdir(), 'release-artifact-'));
+  try {
+    return exportArtifact(process.cwd(), temp, ref).sha256;
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+// Evidence carried from an earlier candidate on the release branch keeps only cases that
+// passed every run there, are unchanged since, and are neither adversarial nor negative.
+// Every other case must come from evidence measured on the final tree.
+function carriedCasesNeedingRerun(prompts, carriedPrompts, carriedRuns, fresh) {
+  const before = new Map(carriedPrompts.map((p) => [p.id, p]));
+  const reasons = [];
+  for (const prompt of prompts) {
+    if (fresh.has(prompt.id)) continue;
+    const runs = carriedRuns.get(prompt.id);
+    if (!runs) continue;
+    const why = ['adversarial', 'negative'].includes(prompt.category) ? prompt.category
+      : !isDeepStrictEqual(before.get(prompt.id), prompt) ? 'changed since the carried evidence'
+      : runs.some((run) => run.passed !== true || run.error) ? 'failed a carried run' : null;
+    if (why) reasons.push(`${prompt.id} (${why})`);
+  }
+  return reasons;
+}
+
 function verify(base, changed) {
   const version = JSON.parse(readFileSync('plugin.json', 'utf8')).version;
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('invalid package version');
@@ -77,6 +106,9 @@ function verify(base, changed) {
   }
   const uncited = uncitedLiveVerified(readFileSync('CHANGELOG.md', 'utf8'), version);
   if (uncited.length) throw new Error(`Live-verified changelog lines must cite a claim ID:\n${uncited.join('\n')}`);
+  if (version === '0.8.0') {
+    execFileSync('python3', ['scripts/check-migration-coverage.py', '--require-closed'], { stdio: 'inherit' });
+  }
   const manifest = JSON.parse(readFileSync(`${dir}/manifest.json`, 'utf8'));
   if (manifest.release !== `v${version}`) throw new Error('manifest release does not match package version');
   for (const [key, path] of [['skills_tree', 'skills'], ['prompts_blob', 'evals/prompts.jsonl']]) {
@@ -97,9 +129,22 @@ function verify(base, changed) {
   if (base) {
     const old = new Map(readPrompts(git('show', `${base}:evals/prompts.jsonl`)).map((p) => [p.id, p]));
     for (const prompt of prompts) {
+      if (prompt.suite === 'capability' && (!old.has(prompt.id) || old.get(prompt.id).suite === 'capability')) continue;
       if (!isDeepStrictEqual(old.get(prompt.id), prompt) && !manifest.required_cases.includes(prompt.id)) {
         throw new Error(`changed prompt must be required: ${prompt.id}`);
       }
+    }
+  }
+  const migration = version === '0.8.0';
+  let expectedArtifact;
+  if (migration) {
+    const ledger = readLedger(readFileSync('docs/releases/0.8.0-legacy-coverage.csv', 'utf8'));
+    const missing = ledger.ids.filter((id) => !manifest.required_cases.includes(id));
+    if (missing.length) throw new Error(`manifest omits migration regression cases: ${missing.join(', ')}`);
+    expectedArtifact = artifactAt('HEAD');
+    if (!/^[0-9a-f]{64}$/.test(manifest.harness_sha256 ?? '')) throw new Error('record the frozen harness SHA-256');
+    if (manifest.carried_harness_sha256 !== undefined && !/^[0-9a-f]{64}$/.test(manifest.carried_harness_sha256)) {
+      throw new Error('carried_harness_sha256 must be a SHA-256');
     }
   }
   const sections = [];
@@ -117,7 +162,16 @@ function verify(base, changed) {
       }
       const file = realpathSync(`${dir}/${entry.file}`);
       if (!file.startsWith(`${resolve(dir)}${sep}`)) throw new Error('evidence file escapes release directory');
-      if (entry.skills_tree !== manifest.skills_tree || entry.prompts_blob !== manifest.prompts_blob) {
+      const from = entry.carried_from;
+      if (from !== undefined) {
+        if (typeof from !== 'string' || !/^[0-9a-f]{40}$/.test(from) ||
+            spawnSync('git', ['merge-base', '--is-ancestor', from, 'HEAD']).status !== 0) {
+          throw new Error(`${entry.file}: carried_from must be the full hash of a commit on the release branch`);
+        }
+        if (entry.skills_tree !== git('rev-parse', `${from}:skills`) || entry.prompts_blob !== git('rev-parse', `${from}:evals/prompts.jsonl`)) {
+          throw new Error(`${entry.file}: carried evidence hashes do not match ${from}`);
+        }
+      } else if (entry.skills_tree !== manifest.skills_tree || entry.prompts_blob !== manifest.prompts_blob) {
         throw new Error(`${entry.file}: evidence hashes do not match manifest`);
       }
       if (!entry.model || !entry.judge || !entry.effort || !entry.judge_effort || !entry.cli_version || entry.runs !== 3) {
@@ -129,20 +183,36 @@ function verify(base, changed) {
         throw new Error(`${entry.file}: not a ${agent} ${RUNS_FORMAT} file from evals/slim-evidence.mjs`);
       }
       if (result.source_sha256 !== entry.source_sha256) throw new Error(`${entry.file}: source_sha256 does not match the manifest`);
-      if (agent === 'codex' && (result.model !== entry.model || result.judgeModel !== entry.judge)) {
+      if (migration && (result.artifact_sha256 !== (from === undefined ? expectedArtifact : artifactAt(from)) ||
+          result.skills_tree !== entry.skills_tree || result.prompts_blob !== entry.prompts_blob ||
+          result.harness_sha256 !== (from === undefined ? manifest.harness_sha256 : manifest.carried_harness_sha256 ?? manifest.harness_sha256) ||
+          result.cli_version !== entry.cli_version)) {
+        throw new Error(`${entry.file}: measured package, prompts, harness or CLI differs from release provenance`);
+      }
+      if ((agent === 'codex' || migration) && (result.model !== entry.model || result.judgeModel !== entry.judge)) {
         throw new Error(`${entry.file}: result models do not match the manifest`);
       }
       // The Codex runner records its settings; Claude Code's result file doesn't, so the manifest is the record.
-      if (agent === 'codex' && (result.effort !== entry.effort || result.judgeEffort !== entry.judge_effort ||
+      if ((agent === 'codex' || migration) && (result.effort !== entry.effort || result.judgeEffort !== entry.judge_effort ||
           (result.verbosity ?? null) !== (entry.verbosity ?? null))) {
         throw new Error(`${entry.file}: result settings do not match the manifest (effort, judge effort, verbosity)`);
       }
-      return new Map(Object.entries(result.cases));
+      return { entry, runs: new Map(Object.entries(result.cases)) };
     });
-    const scored = score(prompts, mergeRuns(maps), { requiredCases: manifest.required_cases, minRuns: 3, measuresTrigger: agent === 'claude' });
+    const fresh = maps.filter(({ entry }) => entry.carried_from === undefined);
+    if (!fresh.length) throw new Error(`${agent}: carried evidence needs evidence measured on the final tree`);
+    const freshRuns = mergeRuns(fresh.map(({ runs }) => runs));
+    const carried = [];
+    for (const { entry, runs: carriedRuns } of maps.filter(({ entry }) => entry.carried_from !== undefined)) {
+      const rerun = carriedCasesNeedingRerun(prompts, readPrompts(git('show', entry.prompts_blob)), carriedRuns, freshRuns);
+      if (rerun.length) throw new Error(`${entry.file}: rerun on the final tree: ${rerun.join(', ')}`);
+      carried.push(new Map([...carriedRuns].filter(([id]) => !freshRuns.has(id))));
+    }
+    const runs = mergeRuns([...carried, freshRuns]);
+    const scored = score(prompts, runs, { requiredCases: manifest.required_cases, minRuns: 3, measuresTrigger: agent === 'claude' });
     // Codex is advisory until it meets the bars: its results must be complete, but its bars and required cases don't block.
     passed &&= agent === 'claude' ? scored.pass : scored.incomplete.length === 0;
-    sections.push(report(agent === 'claude' ? 'Claude Code' : 'Codex (advisory)', scored));
+    sections.push(report(agent === 'claude' ? 'Claude Code' : 'Codex (advisory)', scored, agent === 'codex' ? codexDiscoveryNote(prompts, runs) : ''));
   }
   const judgeModelAndEffort = (agent) => `${manifest[agent][0].judge}\0${manifest[agent][0].judge_effort}`;
   if (judgeModelAndEffort('claude') !== judgeModelAndEffort('codex')) throw new Error('claude and codex evidence must use the same judge model and judge effort');
@@ -169,7 +239,7 @@ try {
   } else {
     if (mode !== 'plan') throw new Error('Usage: node evals/check-release.mjs <plan|verify> [--base <ref>] [--release]');
     const run = !base || release || skillChange;
-    const metadata = readFileSync('skills/influxdb3/SKILL.md', 'utf8');
+    const metadata = readFileSync('skills/influxdb/SKILL.md', 'utf8');
     const version = metadata.match(/docs_checked_against: "influxdb3-core ([0-9]+\.[0-9]+\.[0-9]+),/i)?.[1];
     if (run && !version) throw new Error('missing exact Core version in docs_checked_against');
     console.log(JSON.stringify({ run, version, skill_change: skillChange }));

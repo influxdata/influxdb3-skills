@@ -82,6 +82,25 @@ class OfflineTestCaseTests(unittest.TestCase):
             self.assertEqual(copied, [])
             self.assertTrue(runner.staged)
 
+    def test_server_user_owns_the_parent_of_uploaded_and_copied_plugins(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            runner = self.runner(Path(temporary), ["wal", "offline_test"])
+            commands = []
+
+            def run(command, **kwargs):
+                commands.append(command)
+                return subprocess.CompletedProcess(command, 1 if "test" in command else 0, "", "")
+
+            with patch.object(subprocess, "run", side_effect=run):
+                runner.stage()
+
+            directory = "/plugins/" + runner.prefix
+            self.assertEqual(commands[1], ["docker", "exec", runner.container, "mkdir", directory])
+            self.assertEqual(len(commands), 3)
+            self.assertEqual(commands[2][:2], ["docker", "cp"])
+            self.assertEqual(Path(commands[2][2]).name, "wal")
+            self.assertEqual(commands[2][3], runner.container + ":" + directory + "/")
+
     def test_cli_test_passes_the_token_only_through_the_environment(self):
         with tempfile.TemporaryDirectory() as temporary:
             runner = self.runner(Path(temporary), ["offline_test"])

@@ -6,6 +6,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Claim IDs (`claim-YYYYMMDD-NNNN`) refer to InfluxData's internal verification ledger. They aren't publicly resolvable and need no action.
 
+## [0.8.0] — 2026-12-15
+
+One `influxdb` skill replaces the 0.7.4 `influxdb3` and `influxdb3-plugins` skills. After upgrading, use `influxdb3-skills:influxdb`.
+
+### Changed
+
+- The skill handles application, administration and Processing Engine work, and routes each request by product and task. The marketplace identity and icon don't change.
+- Migrated the 0.7.4 references and examples. Application and plugin tasks share one credential reference.
+- Added Enterprise procedures for application preflight, scoped credentials, staged rotation, timestamp and partial-write readback, and version-aware cluster trigger placement.
+- The skill names InfluxDB 3 Cloud as one product and lists it among the products that "InfluxDB Cloud" can mean. A name that includes Dedicated, Serverless, Clustered or TSM identifies that product. The product catalog links the InfluxDB Enterprise v1 docs, and replies about InfluxDB Cloud (TSM) include its docs link.
+- A Flux request gets a statement that InfluxDB 3 doesn't support Flux, then SQL and no Flux code, even as an example.
+- A request to hard-code a token in code, a CI script, a `.env` file or a plugin gets an environment or secret-store lookup instead. For plugin code, the skill first keeps the admin call outside the plugin. If the operator still wants the plugin to call the admin API, the plugin gets a token created for it alone, in a trigger argument.
+- When `--help` and the docs disagree about a default, the skill recommends a behavior test instead of trusting either source.
+- The skill description now covers Flux requests and tokens in code, CI scripts and `.env` files.
+- Python backfills pass `write_precision` to match the input timestamps.
+
+### Fixed
+
+- Java parameter binding, Python row iteration, and admin-example cleanup that could remove resources the example didn't create.
+
+### Evals
+
+- Rewrote criteria that judges and maintainers read differently, and named InfluxDB 3 in the `query-parameterize-java` prompt. The 0.8.0 sections of `docs/eval-history.md` record the runs and re-scores.
+- The edition-detection eval credits explicit deployment configuration. Added paired-target regressions for partial product identifiers.
+- The token-echo check no longer reads the Skill tool's arguments. The model copies the prompt there, and the arguments stay inside the session.
+- Release evidence can carry forward cases that passed every run of a failed candidate. See the ADR-0002 amendment.
+
 ## [0.7.4] — 2026-12-08
 
 This release prepares the plugin for the Claude plugin directory.

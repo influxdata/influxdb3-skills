@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SUMMARY_FORMAT } from './gate.mjs';
 import { readCases, userPromptWithEarlierTurns } from './cases.mjs';
 import { judgePrompt, requestVerdictOrError } from './judge.mjs';
 
@@ -61,7 +62,14 @@ export function loadStoredAnswers(sourceLabel, resultPath) {
     }
     return answers;
   }
-  for (const codexResult of JSON.parse(readFileSync(join(resultPath, 'summary.json'), 'utf8')).results) {
+  const summary = JSON.parse(readFileSync(join(resultPath, 'summary.json'), 'utf8'));
+  for (const codexResult of summary.results) {
+    if (summary.format === SUMMARY_FORMAT) {
+      if (codexResult.status !== 'complete') continue;
+      const { transcript } = JSON.parse(readFileSync(join(resultPath, codexResult.trace), 'utf8'));
+      answers.push({ source: sourceLabel, id: codexResult.id, run: codexResult.run, text: transcript.at(-1).answer });
+      continue;
+    }
     const answerPath = join(resultPath, `${codexResult.id}.run-${codexResult.run}.answer.txt`);
     if (existsSync(answerPath)) {
       answers.push({ source: sourceLabel, id: codexResult.id, run: codexResult.run, text: readFileSync(answerPath, 'utf8') });
@@ -136,7 +144,8 @@ export function readVotesByJudgeAndAnswer(outDir) {
 }
 
 export function majorityVerdictOrNull(votes, criterionIndex) {
-  const passes = votes.filter((vote) => !vote.error).map((vote) => vote.checks[criterionIndex].pass);
+  const passes = votes.filter((vote) => !vote.error && vote.checks[criterionIndex].verdict !== 'unknown')
+    .map((vote) => vote.checks[criterionIndex].pass);
   const passCount = passes.filter(Boolean).length;
   if (passCount * 2 > passes.length) return true;
   if ((passes.length - passCount) * 2 > passes.length) return false;

@@ -18,6 +18,7 @@ export function readCases() {
 }
 
 export function userPromptWithEarlierTurns(testCase, casesById) {
+  if (testCase.turns) return testCase.turns.map((turn) => turn.prompt).join('\n\n');
   if (!testCase.follows) return testCase.prompt;
   const earlierCase = casesById.get(testCase.follows);
   if (!earlierCase) throw new Error(`${testCase.id}: follows unknown case '${testCase.follows}'`);

@@ -19,9 +19,9 @@ PRODUCT=${PRODUCT:-core}
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 work=$(mktemp -d)
 OUT=${OUT:-$work/logs}
-DB=skills_examples_$$
+DB="skills_examples_$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
 mkdir -p "$OUT"
-cp -R "$repo/skills/influxdb3/examples/." "$work/"
+cp -R "$repo/skills/influxdb/application/examples/." "$work/"
 export INFLUXDB_DATABASE=$DB
 
 redact() { TOKEN=$INFLUXDB_TOKEN ADMIN=$INFLUXDB_ADMIN_TOKEN perl -pe 's/\Q$ENV{TOKEN}\E/<redacted>/g; s/\Q$ENV{ADMIN}\E/<redacted>/g; s/apiv3_[A-Za-z0-9+\/_=-]{12,}/<redacted>/g'; }
@@ -60,14 +60,14 @@ cleanup() {
 	case "$status" in 200|204|404) ;; *) rc=1 ;; esac
 	exit "$rc"
 }
-trap cleanup EXIT
-
 status=$(database create)
 printf '%-22s HTTP %s\n' "create $DB" "$status"
 if [[ "$status" != 200 ]]; then
 	echo 'Database setup failed; examples were not run.' >&2
 	exit 1
 fi
+
+trap cleanup EXIT
 
 run http http bash hello.sh
 run python python uv run --quiet --with influxdb3-python --with python-dotenv --with pandas python hello.py

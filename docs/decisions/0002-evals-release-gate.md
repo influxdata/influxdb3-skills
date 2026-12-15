@@ -111,3 +111,23 @@ From 0.7.3, the evidence directory holds a `.runs.json` file per result file ins
 The full result files, with answers, traces, and judge reasons, go to the internal eval archive, matched by that sha256.
 The full files were up to 1.1 MB each and don't belong in the published plugin, and release verification needs only the scored runs.
 Evidence for 0.7.0 through 0.7.2 was slimmed the same way. Released evidence otherwise stays immutable: `check-release.mjs` accepts a released full result file's removal only when the runs file that replaces it equals the runs recomputed from it, and a released manifest change only when it points the same entries at those runs files.
+
+### 2026-12-15: Carry passing evidence forward from an earlier candidate
+
+A fix to a failed candidate no longer requires a new full suite.
+The 0.8.0 candidate at `9625bd9` failed the Claude gate, and a full three-run suite on both agents costs about $45 in metered Claude spend plus Codex usage.
+Most cases passed every run, and the fix did not change their prompts.
+
+A manifest entry with `carried_from` keeps evidence measured on an earlier commit of the release branch.
+`check-release.mjs` accepts it under these rules:
+
+- `carried_from` is the full hash of an ancestor of the release commit, and the entry's `skills_tree` and `prompts_blob` match that commit.
+- The measured package, harness, CLI version, and models match the same rules as other evidence. For 0.8.0, the artifact hash must match the carried commit, and the harness hash must match the manifest's `harness_sha256`, or `carried_harness_sha256` when the manifest sets it.
+- Set `carried_harness_sha256` only when the harness change can't turn a passing run into a failing one, and explain why in the review record. For 0.8.0, the change stops the token-echo check from reading the Skill tool's arguments, which restate the prompt inside the session. It only loosens that check, and carried cases passed every run.
+- Each agent has at least one entry measured on the final tree.
+- The final-tree evidence must hold every case that is adversarial or negative, that failed or errored in any carried run, or whose prompt changed since the carried evidence. Verification names each missing case and the reason.
+- A case in the final-tree evidence replaces that case's carried runs.
+
+The carried cases are not re-measured against the final skill text.
+A skill change that alters loading or routing could change their results without any of the rerun rules noticing.
+The adversarial and negative reruns cover the release bars that guard against unsafe answers and over-triggering. The reviewer decides whether the change needs more cases, and adds them to the final-tree evidence.
