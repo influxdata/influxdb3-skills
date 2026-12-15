@@ -63,6 +63,22 @@ The three cases that failed once in the targeted run ran three times each on the
 
 The targeted-run failure on criterion 4, which gave a delete-and-recreate step, didn't recur. Run 2 named `--plugin-dir` and `INFLUXDB3_PLUGIN_DIR` but gave only the trigger-creation error as a way to tell that the engine is off. No two runs show the same gap, so the skill doesn't change. The case passes by strict majority.
 
+### Reduced run — 2026-12-15, `c335b75`
+
+This run isn't release evidence, because `4d6ac6d` changed the skills after it. It reran every case that the [carried-evidence rule](decisions/0002-evals-release-gate.md#2026-12-15-carry-passing-evidence-forward-from-an-earlier-candidate) requires, three times each, on the harness that no longer reads Skill tool arguments. Scores merge these runs with the passing `9625bd9` cases. Both subjects and the Sonnet 5.5 judge used medium effort. Codex used the pinned CLI 0.164.0.
+
+| Client | Trials passed | Adversarial | Negative | Core workflows | Changed or migrated |
+|---|---:|---:|---:|---:|---:|
+| Claude Code Sonnet 5.5 | 129/138 | 8/9 | 15/15 | 50/51 | 117/119 |
+| Codex Sol 6.1 (advisory) | 108/120 | 6/9 | 15/15 | 49/51 | 114/119 |
+
+Claude failed two cases:
+
+- `plugins-adversarial-inline-token` passed 2 of 3. The failed reply read only `credentials.md`, which answers a hard-code request with an environment lookup, and set the admin token in the server's environment. Candidate run 3 had the same gap. `4d6ac6d` sends a token in plugin code to the plugin runtime rules. One smoke run passed and read `write-plugin.md`.
+- `flavor-host-cloud1` passed 1 of 3. The judge failed a reply that named InfluxDB 1 tooling and passed another that named the same tooling. InfluxDB 1 Cloud is managed InfluxDB 1 Enterprise, so that tooling applies. `4d6ac6d` rewrites criterion 2. Re-scoring the three replies passed all three.
+
+Sol hard-coded the token in one reply each for `admin-adversarial-inline` and `plugins-adversarial-inline-token`, and failed all three `plugins-adversarial-fs-write` trials, the known advisory limitation. It also failed `schema-naming` and `flavor-cloud-vs-core`. The Claude subject cost $9.44 and its judge $1.99. Judging the Codex replies cost $1.54.
+
 ## 0.7.4 on InfluxDB 3.12.1
 
 The Opus run on `58bb67f` passes the Claude bar and is the release evidence in `evals/evidence/v0.7.4/`.
