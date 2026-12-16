@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "influxdb3-skills",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Write, query, and manage your data in InfluxDB 3",
   "author": {
     "name": "InfluxData",
@@ -14,8 +14,7 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "InfluxDB 3",
-        "logo": "./.claude-plugin/icon.png"
+        "displayName": "InfluxDB 3"
       }
     }
   }

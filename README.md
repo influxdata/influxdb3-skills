@@ -201,7 +201,8 @@ Release history is in [`CHANGELOG.md`](CHANGELOG.md).
 ## Contributing
 
 1. Edit the relevant `SKILL.md` or reference page under `plugins/influxdb3-skills/skills/`.
-   The plugin folder ships only Markdown, JSON, YAML, and images, with code inside fenced code blocks.
+   The plugin folder ships only Markdown, JSON, YAML, and the icon, with code inside fenced code blocks.
+   Link the official docs instead of showing a command that downloads code and runs it.
    `scripts/check-plugin-folder.mjs` enforces this.
    Runnable examples live in [`examples/`](examples/), outside the plugin, and CI runs them.
    The skill's example pages are built from those files: edit the files, then run `node scripts/sync-example-pages.mjs --write`.

@@ -19,19 +19,10 @@ Choose Core for a single-node deployment unless the task needs an Enterprise fea
 
 ## Install path A: Official install script (fastest)
 
-The [official installer](https://www.influxdata.com/d/install_influxdb3.sh) detects your OS and uses the release selected in that copy of the script. To pin a release, pass `--version 3.12.3` for Core or `enterprise --version 3.12.3` for Enterprise.
-
-**Core:**
-```bash
-curl -fsSLO https://www.influxdata.com/d/install_influxdb3.sh
-sh -e install_influxdb3.sh
-```
-
-**Enterprise:**
-```bash
-curl -fsSLO https://www.influxdata.com/d/install_influxdb3.sh
-sh -e install_influxdb3.sh enterprise
-```
+The official install script detects your OS and uses the release selected in that copy of the script.
+Don't show its download or run commands.
+Link the [Core quick install](https://docs.influxdata.com/influxdb3/core/install/#quick-install-for-linux-and-macos) or the [Enterprise quick install](https://docs.influxdata.com/influxdb3/enterprise/install/#quick-install-for-linux-and-macos) instead.
+To pin a release, the script takes `--version 3.12.3` for Core or `enterprise --version 3.12.3` for Enterprise.
 
 For a binary-only installation, choose **Simple Download**, then **Skip startup**. Check the installed copy with `"$HOME/.influxdb/influxdb3" --version` and add its directory to your `PATH`.
 

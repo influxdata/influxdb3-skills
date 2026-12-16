@@ -2,7 +2,7 @@
 name: influxdb
 description: Use for InfluxDB product identification, installation, client connections, SQL and InfluxQL, Flux requests for InfluxDB 3, line protocol, timestamp precision and partial writes, schema design, measurement names, database administration, token creation and rotation, troubleshooting, and Processing Engine plugin development, testing and trigger placement. Use when code, a CI script or a .env file would hold an InfluxDB token, including requests to hard-code a token or skip .gitignore. Includes offline fixtures for an unavailable InfluxDB instance, InfluxDB Cloud, Core and Enterprise, official client libraries, and requests involving InfluxDB credentials or multiple database targets.
 metadata:
-  version: "0.9.1"
+  version: "0.9.2"
   docs_checked: "2026-10-24"
   docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"
   live_verified: "2026-10-24"

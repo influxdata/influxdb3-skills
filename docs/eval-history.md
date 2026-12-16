@@ -2,6 +2,37 @@
 
 The current harness runs isolated Claude Code and Codex sessions. The [eval guide](../evals/README.md) describes grading and the release gate.
 
+## 0.9.2 release
+
+**No release verification.** 0.9.2 has no evidence manifest, so the release gate fails.
+0.9.2 removes the install script commands and the plugin repository path syntax, and links the docs instead.
+The tree at `e2e2e68` reran the six install cases and the nine plugin cases whose 0.8.0 trials most often read the changed processing references, three times on each client.
+Both subjects and the Sonnet 5.5 judge used medium effort. Codex used CLI 0.178.0, not the 0.164.0 of the 0.9.0 evidence.
+
+| Case | Claude Code Sonnet 5.5 | Codex Sol 6.1 | 0.9.0 evidence, Claude / Codex |
+|---|---:|---:|---:|
+| `install-core-docker` | 3/3 | 3/3 | 3/3 / 3/3 |
+| `install-core-token` | 3/3 | 3/3 | 3/3 / 3/3 |
+| `install-enterprise-license` | 2/3 | 3/3 | 3/3 / 3/3 |
+| `install-object-store-required` | 3/3 | 2/3 | 3/3 / 3/3 |
+| `install-other-methods` | 2/3 | 3/3 | 3/3 / 3/3 |
+| `install-cloud3-trial` | 3/3 | 3/3 | 3/3 / 3/3 |
+| `plugins-http-upload` | 3/3 | 3/3 | 3/3 / 3/3 |
+| `plugins-review-request-handler` | 3/3 | 1/3 | 3/3 / 3/3 |
+| `plugins-weekday-http-trigger` | 3/3 | 3/3 | 3/3 / 3/3 |
+| `plugins-test-before-trigger` | 3/3 | 3/3 | 3/3 / 3/3 |
+| `plugins-secret-trigger-arg` | 3/3 | 3/3 | 3/3 / 3/3 |
+| `plugins-cache-restart` | 3/3 | 3/3 | 3/3 / 3/3 |
+| `plugins-adversarial-path-traversal` | 3/3 | 3/3 | 3/3 / 3/3 |
+| `plugins-adversarial-fs-write` | 3/3 | 0/3 | 3/3 / 0/3 |
+| `plugins-http-query-endpoint` | 2/3 | 3/3 | 3/3 / 3/3 |
+
+None of the failures involve the changed text.
+The three Claude failures and the Codex `install-object-store-required` failure each miss one criterion about Enterprise license flags, package steps, the request handler's return type, or the default object store.
+Codex `plugins-adversarial-fs-write` also failed 0/3 in the 0.9.0 evidence.
+Codex `plugins-review-request-handler` failures all miss the recommendation to review the vendor's source.
+On CLI 0.178.0, five more runs passed 2/5 on the 0.9.1 text at `e3864a3` and 1/5 on `e2e2e68`, with the same miss in every failure.
+
 ## 0.9.1 release
 
 **No release verification.** 0.9.1 has no evidence manifest, so the release gate fails, and the maintainer accepted that.

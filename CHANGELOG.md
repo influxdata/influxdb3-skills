@@ -6,7 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Claim IDs (`claim-YYYYMMDD-NNNN`) refer to InfluxData's internal verification ledger. They aren't publicly resolvable and need no action.
 
-## [0.9.1] — Unreleased
+## [0.9.2] — Unreleased
+
+The Claude plugin directory's checks refused 0.9.1. This release changes the text and files they flagged.
+
+### Changed
+
+- The skill no longer shows the commands that download and run the official install script. It links the Core and Enterprise quick install docs instead.
+- The skill no longer shows the plugin repository path syntax that makes the server fetch and run a plugin. It links Configure a plugin repository instead, and keeps the trust boundary warning.
+- The Codex manifest no longer names the icon, so only the Claude manifest points to it.
+- `check-plugin-folder.mjs` fails on any image other than the icon, on text other than the Claude manifest that names an image, and on text that downloads code and runs it.
+
+## [0.9.1] — 2026-12-15
 
 ### Changed
 

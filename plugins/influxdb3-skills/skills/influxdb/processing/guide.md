@@ -68,7 +68,7 @@ Three paths:
 
 1. **Local development** → `--upload` flag with absolute path. Server uploads the file/directory.
 2. **Production** → place plugin in `--plugin-dir` via deploy tooling; trigger uses relative path.
-3. **Use an upstream plugin** → `--path "gh:influxdata/system_metrics/system_metrics.py"`. Resolves against the official repo (or a custom one set with `--plugin-repo`). The fetched code runs unsandboxed; see the trust-boundary note in [`references/installing.md`](references/installing.md).
+3. **Use a plugin from a plugin repository** → the server fetches it from the official `influxdata/influxdb3_plugins` repository, or from a custom one set with `--plugin-repo`. Don't show the fetch syntax; link [Configure a plugin repository](https://docs.influxdata.com/influxdb3/core/admin/processing-engine/plugin-repository/). The fetched code runs unsandboxed; see the trust-boundary note in [`references/installing.md`](references/installing.md).
 
 Full reference + HTTP API equivalents + security: [`references/installing.md`](references/installing.md).
 
