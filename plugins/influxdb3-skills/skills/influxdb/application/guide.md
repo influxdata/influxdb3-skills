@@ -43,7 +43,7 @@ This skill has no guidance for InfluxDB OSS v1, InfluxDB Enterprise v1, InfluxDB
 Their APIs, query languages, and tokens differ from InfluxDB 3, so answer from their docs, not from memory or InfluxDB 3 guidance:
 
 1. Use the InfluxDB Documentation MCP server if it's connected; it covers every InfluxDB product and version.
-2. Otherwise, recommend it (setup: https://docs.influxdata.com/platform/mcp/server/, HTTP endpoint `https://influxdb-docs.mcp.kapa.ai`), and search the product's LLM-friendly docs file below. Each is several megabytes, so search it rather than reading it whole.
+2. Otherwise, search the product's LLM-friendly docs file below. Each is several megabytes, so search it rather than reading it whole.
 
 | Product | LLM-friendly docs |
 |---|---|
@@ -141,7 +141,7 @@ Decision rule, naming, and common mistakes: [`references/schema-design.md`](refe
 For anything this skill doesn't cover, such as a recent client API change, a less common SQL function, or a product-specific endpoint, look it up in this order:
 
 1. The InfluxDB Documentation MCP server (`search_influxdata_knowledge_sources`), if it's connected.
-2. For live state on the developer's instance (databases, tokens, schema, query results), the `influxdb3` CLI or the InfluxDB 3 MCP server, if it's connected.
+2. For live state on the developer's instance (databases, tokens, schema, query results), the `influxdb3` CLI.
 3. A curated URL in [`references/doc-urls.md`](references/doc-urls.md). Use only those URLs.
 
 **Look up flags, defaults, limits, and endpoints in the docs for the developer's product and version;** they change between releases.

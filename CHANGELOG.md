@@ -6,7 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Claim IDs (`claim-YYYYMMDD-NNNN`) refer to InfluxData's internal verification ledger. They aren't publicly resolvable and need no action.
 
-## [0.9.0] — Unreleased
+## [0.9.1] — Unreleased
+
+### Changed
+
+- The skill no longer tells agents to recommend the InfluxDB Documentation MCP server or gives its address. It still uses the server when it's connected. The Claude plugin directory refuses a plugin whose text adds an MCP server that the plugin doesn't declare.
+- For live state on the developer's instance, the skill names only the `influxdb3` CLI, not the InfluxDB 3 MCP server.
+- A check fails when plugin text tells the reader to add an MCP server or gives an MCP server address.
+
+## [0.9.0] — 2026-12-15
 
 The plugin moves to `plugins/influxdb3-skills/`, so installers copy only the plugin and not the repository's tooling.
 
