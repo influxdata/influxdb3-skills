@@ -27,7 +27,7 @@ claude plugin validate --strict plugins/influxdb3-skills/.claude-plugin/plugin.j
 claude plugin validate --strict .claude-plugin/marketplace.json
 ```
 
-The validator runs only part of the directory's checks. `scripts/check-plugin-folder.mjs` covers the file rules it skips: the plugin folder ships only Markdown, text, JSON, YAML, and images, with code inside fenced code blocks and at most 500 KiB of non-image files. Every fence names a language, and shell blocks hold no `$ ` prompts. Its two manifests must agree, and the marketplace must point at the folder.
+The validator runs only part of the directory's checks. `scripts/check-plugin-folder.mjs` covers the file rules it skips: the plugin folder ships only Markdown, text, JSON, YAML, and the icon, with code inside fenced code blocks and at most 500 KiB of non-image files. Every fence names a language, and shell blocks hold no `$ ` prompts. Only `.claude-plugin/plugin.json` names the icon. No text tells the reader to add an MCP server or gives an MCP server address. No text shows a command that downloads code and runs it, such as an install script URL, a pipe into a shell, or a plugin repository path. Its two manifests must agree, and the marketplace must point at the folder.
 
 ```sh
 node scripts/check-plugin-folder.mjs

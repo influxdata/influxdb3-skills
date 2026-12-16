@@ -129,6 +129,6 @@ type-check before acting on them; never feed them into the sinks in [§1](#1-no-
 
 ## 6. Review third-party plugin code before deploying it
 
-`--path "gh:..."`, `--plugin-repo`, and `influxdb3 install package` all pull
+Plugins fetched from a plugin repository, `--plugin-repo`, and `influxdb3 install package` all pull
 code that then runs unsandboxed (see [`references/installing.md`](installing.md)). Read it first;
 the rules above apply to code you deploy as much as code you write.

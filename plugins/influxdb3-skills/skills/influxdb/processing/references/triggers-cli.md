@@ -13,7 +13,7 @@ Create a new trigger that connects a plugin to a database event. Positional argu
 | `<TRIGGER_NAME>` | yes (positional) | Name for this trigger. Must be unique within the database. |
 | `-d`, `--database <name>` | yes | Target database. Must exist. |
 | `--trigger-spec <spec>` | yes | When to fire: `table:<name>`, `all_tables`, `every:<duration>`, `cron:<expr>` (6-field with seconds), or `request:<path>`. |
-| `--path <path>` | yes | Plugin filename (relative to `--plugin-dir`), absolute path with `--upload`, or `gh:` prefix for upstream plugins. |
+| `--path <path>` | yes | Plugin filename (relative to `--plugin-dir`), absolute path with `--upload`, or a plugin repository path ([Configure a plugin repository](https://docs.influxdata.com/influxdb3/core/admin/processing-engine/plugin-repository/)). |
 | `--upload` | no | Upload the local file/dir to the server. Required when `--path` is absolute. |
 | `--trigger-arguments k=v,k2=v2` | no | Comma-separated key=value pairs passed to the plugin as `args`. All values arrive as strings. Parse structured configuration explicitly in plugin code; see [`references/plugin-structure.md` → "Plugin configuration via TOML"](plugin-structure.md#plugin-configuration-via-toml). |
 | `--run-asynchronous` | no | Allow multiple instances of this trigger to run concurrently. Default is synchronous. |

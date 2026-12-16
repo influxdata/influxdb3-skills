@@ -7,6 +7,8 @@
 // Every fence names a language, and shell blocks hold no `$ ` prompts.
 // The plugin declares no MCP server, so its text may use one only if it's
 // already connected: it never tells the reader to add one or gives an address.
+// The only image is the icon, and only .claude-plugin/plugin.json names it.
+// No text shows a command that downloads code and runs it; link the docs instead.
 // Example code and tooling live outside the plugin folder.
 //
 //   node scripts/check-plugin-folder.mjs [root]
@@ -24,6 +26,29 @@ const SHARED_FIELDS = ['name', 'version', 'description', 'author', 'homepage', '
 const CODE_LINE = /^(#!|\$ |(curl|influxdb3|docker|pip|pip3|sudo|npm|python3?|uv|uvx) |(import|from) [\w.]+|def \w+\(|(SELECT|INSERT|CREATE|DELETE|UPDATE) )/;
 const FENCE = /^\s*(```|~~~)(.*)$/;
 const SHELL = new Set(['sh', 'bash', 'shell', 'zsh']);
+const ICON = '.claude-plugin/icon.png';
+const IMAGE_NAME = /\w\.(png|jpe?g|gif|webp|svg|ico|bmp|avif)\b/i;
+// A shell script URL, running a downloaded .sh file, piping into a shell, or
+// into Python as its script (not `python3 -c`), or an InfluxDB plugin path the server fetches from GitHub.
+const RUNTIME_FETCH = [
+  /https?:\/\/\S+\.sh\b/,
+  /\b(sh|bash|zsh)\s+(?:-\w+\s+)*[^\s-]\S*\.sh\b/,
+  /\|\s*(sudo\s+)?(sh|bash|zsh)\b/,
+  /\|\s*(sudo\s+)?python3?\s*-?\s*$/,
+  /\bgh:/,
+];
+
+// Return [line, problem] pairs for text that downloads code and runs it.
+export function runtimeFetchProblems(text) {
+  const problems = [];
+  text.split('\n').forEach((line, i) => {
+    if (RUNTIME_FETCH.some((pattern) => pattern.test(line))) {
+      problems.push([i + 1, 'downloads code and runs it; link the official install or setup docs instead']);
+    }
+  });
+  return problems;
+}
+
 const MCP_ADD_STEP = /\b(add|install|recommend|set up|configure|connect)\b[^.]*\bMCP\b|\bmcp add\b|mcpServers|\.mcp\.json/i;
 const MCP_ADDRESS = /https?:\/\/[^\s)`>]*\bmcp\b/i;
 
@@ -76,7 +101,10 @@ export function checkPluginFolder(root) {
     const bytes = readFileSync(join(root, file));
     const ext = extname(file).toLowerCase();
     if (RESERVED.has(basename(file).toLowerCase())) failures.push(`${file}: the directory refuses this file name`);
-    if (IMAGES.has(ext)) continue;
+    if (IMAGES.has(ext)) {
+      if (file !== `${PLUGIN_DIR}/${ICON}`) failures.push(`${file}: only the icon at ${ICON} can ship as an image`);
+      continue;
+    }
     if (!TEXT.has(ext)) {
       failures.push(`${file}: only Markdown, text, JSON, YAML and images can ship; keep code under examples/`);
       continue;
@@ -86,6 +114,10 @@ export function checkPluginFolder(root) {
     if (bytes.includes(0) || !Buffer.from(text, 'utf8').equals(bytes)) failures.push(`${file}: save as UTF-8 text with no NUL bytes`);
     if (text.startsWith('#!')) failures.push(`${file}: starts with #!`);
     for (const [line, problem] of mcpProblems(text)) failures.push(`${file}:${line}: ${problem}`);
+    for (const [line, problem] of runtimeFetchProblems(text)) failures.push(`${file}:${line}: ${problem}`);
+    if (file !== `${PLUGIN_DIR}/.claude-plugin/plugin.json` && IMAGE_NAME.test(text)) {
+      failures.push(`${file}: names an image file; only .claude-plugin/plugin.json may point to the icon`);
+    }
     if (ext === '.md') {
       for (const [line, problem] of markdownProblems(text)) failures.push(`${file}:${line}: ${problem}`);
     }

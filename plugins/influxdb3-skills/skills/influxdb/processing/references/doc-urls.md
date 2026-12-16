@@ -34,5 +34,5 @@ When the skill content does not cover a developer's plugin question — or when 
 
 | Topic | URL | When to fetch |
 |---|---|---|
-| Official + community plugins | https://github.com/influxdata/influxdb3_plugins | Real-world plugin patterns; the `gh:` prefix resolves here by default |
+| Official + community plugins | https://github.com/influxdata/influxdb3_plugins | Real-world plugin patterns; the server fetches repository plugins from here by default |
 | Reference architecture (cluster) | https://github.com/influxdata/influxdb3-ref-network-telemetry | 5-node Enterprise cluster reference |
