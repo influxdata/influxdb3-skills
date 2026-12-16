@@ -22,15 +22,27 @@ You run the applicable Enterprise, plugin, and troubleshooting checks locally.
 Run Claude Code 2.1.345 from the repository root. Both repositories use the same pinned CLI for directory and manifest checks.
 
 ```sh
-claude plugin validate --strict --profile directory .
-claude plugin validate --strict .claude-plugin/plugin.json
+claude plugin validate --strict --profile directory plugins/influxdb3-skills
+claude plugin validate --strict plugins/influxdb3-skills/.claude-plugin/plugin.json
 claude plugin validate --strict .claude-plugin/marketplace.json
+```
+
+The validator runs only part of the directory's checks. `scripts/check-plugin-folder.mjs` covers the file rules it skips: the plugin folder ships only Markdown, text, JSON, YAML, and images, with code inside fenced code blocks and at most 500 KiB of non-image files. Every fence names a language, and shell blocks hold no `$ ` prompts. Its two manifests must agree, and the marketplace must point at the folder.
+
+```sh
+node scripts/check-plugin-folder.mjs
+```
+
+The skill's example pages must match the files in `examples/` they're built from. The check fails on any difference. Rebuild with `--write`.
+
+```sh
+node scripts/sync-example-pages.mjs
 ```
 
 Each skill must pass the Agent Skills reference validator:
 
 ```sh
-for skill in skills/*/; do
+for skill in plugins/influxdb3-skills/skills/*/; do
   uvx --from "git+https://github.com/agentskills/agentskills@69ef37e9424c0a7ea9dd2293b559e43ec8176379#subdirectory=skills-ref" \
     skills-ref validate "$skill"
 done
@@ -61,7 +73,7 @@ CI checks links with [lychee](https://github.com/lycheeverse/lychee).
 To run the same check locally:
 
 ```sh
-lychee --no-progress --max-retries 3 --exclude-loopback --include-fragments 'skills/**/*.md' README.md
+lychee --no-progress --max-retries 3 --exclude-loopback --include-fragments 'plugins/**/*.md' 'examples/**/*.md' README.md
 ```
 
 ## Lint workflows
@@ -82,7 +94,7 @@ node scripts/check-claim-policy.mjs
 node scripts/check-file-links.mjs
 ```
 
-`check-claim-policy.mjs` fails when `skills/**` contains a claim ID or when any tracked file names a docs-tooling research path.
+`check-claim-policy.mjs` fails when `plugins/**` contains a claim ID or when any tracked file names a docs-tooling research path.
 `check-file-links.mjs` fails when a skill file names a Markdown file from either skill in backticks without linking it, so lychee checks every file reference. `--fix` rewrites them as relative links. Name a file in the other skill as "`influxdb3` skill → `references/x.md`" so the check resolves it against that skill.
 CI and the pre-commit hook run it.
 Cite claim IDs only in `CHANGELOG.md`, `docs/`, and eval evidence.

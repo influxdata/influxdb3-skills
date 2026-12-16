@@ -27,8 +27,8 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/validator" --no-audit --no-fund @anthropic-ai/claude-code@2.1.345
           validator="$RUNNER_TEMP/validator/node_modules/.bin/claude"
-          "$validator" plugin validate --strict --profile directory .
-          "$validator" plugin validate --strict .claude-plugin/plugin.json
+          "$validator" plugin validate --strict --profile directory plugins/influxdb3-skills
+          "$validator" plugin validate --strict plugins/influxdb3-skills/.claude-plugin/plugin.json
           "$validator" plugin validate --strict .claude-plugin/marketplace.json
 
   gate-tests:
@@ -58,7 +58,7 @@ jobs:
         env:
           SKILLS_REF: git+https://github.com/agentskills/agentskills@69ef37e9424c0a7ea9dd2293b559e43ec8176379#subdirectory=skills-ref
         run: |
-          for skill in skills/*/; do
+          for skill in plugins/influxdb3-skills/skills/*/; do
             uvx --from "$SKILLS_REF" skills-ref validate "$skill"
           done
 
@@ -83,6 +83,20 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: node scripts/check-claim-policy.mjs
+
+  plugin-folder:
+    name: Plugin folder the directory accepts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node scripts/check-plugin-folder.mjs
+      - run: node scripts/sync-example-pages.mjs
 
   file-links:
     name: Linked file references
@@ -143,5 +157,5 @@ jobs:
           persist-credentials: false
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --no-progress --max-retries 3 --exclude-loopback --include-fragments 'skills/**/*.md' README.md
+          args: --no-progress --max-retries 3 --exclude-loopback --include-fragments 'plugins/**/*.md' 'examples/**/*.md' README.md
           fail: true

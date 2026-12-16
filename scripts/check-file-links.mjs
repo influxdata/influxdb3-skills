@@ -7,8 +7,8 @@
 // skill in backticks without linking it. Fenced code blocks are skipped.
 // Name a file in the other skill as "`influxdb3` skill → `references/x.md`" or
 // "the `influxdb3` skill's `references/x.md`"; the check resolves it against
-// that skill. A repo path such as `skills/influxdb3/references/x.md` resolves
-// against the repo root.
+// that skill. A path such as `skills/influxdb3/references/x.md` resolves
+// against the plugin folder.
 //
 //   node scripts/check-file-links.mjs [root]        list unlinked references
 //   node scripts/check-file-links.mjs [root] --fix  rewrite them as links
@@ -18,7 +18,8 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 const args = process.argv.slice(2);
 const fix = args.includes('--fix');
 const root = resolve(args.find((arg) => arg !== '--fix') ?? '.');
-const skillsDir = join(root, 'skills');
+const pluginDir = join(root, 'plugins/influxdb3-skills');
+const skillsDir = join(pluginDir, 'skills');
 const MENTION = /(?<!\[)`([\w./-]+\.md)`(?!\]\()/g;
 const CROSS_SKILL = /`([\w-]+)` skill(?:'s)?\s*(?:→\s*)?$/;
 
@@ -55,7 +56,7 @@ for (const skill of readdirSync(skillsDir, { withFileTypes: true }).filter((e) =
       return line.replace(MENTION, (match, mention, offset) => {
         const other = line.slice(0, offset).match(CROSS_SKILL)?.[1];
         let target;
-        if (mention.startsWith('skills/')) target = linkTarget(file, skillsDir, [root], mention);
+        if (mention.startsWith('skills/')) target = linkTarget(file, skillsDir, [pluginDir], mention);
         else if (other) target = linkTarget(file, join(skillsDir, other), [join(skillsDir, other)], mention);
         else target = linkTarget(file, skillRoot, [dirname(file), skillRoot], mention);
         if (target === null) return match;

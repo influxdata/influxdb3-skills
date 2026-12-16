@@ -10,7 +10,7 @@ import { sanitizeRequest } from './executor.mjs';
 import { readLedger, runsFromCodex, score, SUMMARY_FORMAT } from './gate.mjs';
 import { auditToolCalls, claudeSandboxProfile, codexPermissionConfig, CODEX_TRIAL_PARENT, DENIED_ROOTS, exportArtifact } from './isolation.mjs';
 import { judgePrompt, normalizeVerdict } from './judge.mjs';
-import { calibrate, combine, completedTrial, gradeTurn, parseArgs, pool, resumeGrading, runSession, saveGrading, trialKey, trialOutcome, turnsOf, withRetries, writeAtomically } from './run-evals.mjs';
+import { calibrate, combine, completedTrial, gradeTurn, parseArgs, pool, provenance, resumeGrading, runSession, saveGrading, trialKey, trialOutcome, turnsOf, withRetries, writeAtomically } from './run-evals.mjs';
 import { parseClaudeEvents, parseCodexEvents } from './telemetry.mjs';
 
 const block = (language, code) => `\`\`\`${language}\n${code}\n\`\`\``;
@@ -526,18 +526,18 @@ test('working-tree artifacts include candidate files and exclude ignored or dele
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const git = (...args) => assert.equal(spawnSync('git', args, { cwd: root }).status, 0);
   git('init', '--quiet');
-  mkdirSync(join(root, 'skills'));
+  mkdirSync(join(root, 'plugins/influxdb3-skills/skills'), { recursive: true });
   writeFileSync(join(root, '.gitignore'), '*.pyc\n');
-  writeFileSync(join(root, 'skills', 'deleted.md'), 'old');
+  writeFileSync(join(root, 'plugins/influxdb3-skills/skills', 'deleted.md'), 'old');
   git('add', '.');
-  rmSync(join(root, 'skills', 'deleted.md'));
-  writeFileSync(join(root, 'skills', 'new.md'), 'candidate');
-  writeFileSync(join(root, 'skills', 'compiled.pyc'), 'local cache');
+  rmSync(join(root, 'plugins/influxdb3-skills/skills', 'deleted.md'));
+  writeFileSync(join(root, 'plugins/influxdb3-skills/skills', 'new.md'), 'candidate');
+  writeFileSync(join(root, 'plugins/influxdb3-skills/skills', 'compiled.pyc'), 'local cache');
   const destination = join(root, 'artifact');
   exportArtifact(root, destination);
-  assert.equal(readFileSync(join(destination, 'skills', 'new.md'), 'utf8'), 'candidate');
-  assert.equal(existsSync(join(destination, 'skills', 'compiled.pyc')), false);
-  assert.equal(existsSync(join(destination, 'skills', 'deleted.md')), false);
+  assert.equal(readFileSync(join(destination, 'plugins/influxdb3-skills/skills', 'new.md'), 'utf8'), 'candidate');
+  assert.equal(existsSync(join(destination, 'plugins/influxdb3-skills/skills', 'compiled.pyc')), false);
+  assert.equal(existsSync(join(destination, 'plugins/influxdb3-skills/skills', 'deleted.md')), false);
 });
 
 test('database target checks distinguish literal names and defer complex procedures', () => {
@@ -605,4 +605,16 @@ test('resume a quota-limited judge using the audited subject and its original fi
   saveGrading(dir, meta, evidence, ['private-placeholder']);
   assert.equal(await resumeGrading(dir, meta.key, unreachable), null);
   assert.doesNotMatch(readFileSync(join(dir, 'transcript.json'), 'utf8'), /private-placeholder|pending_prompt/);
+});
+
+test('a --ref run records the skills tree from the plugin folder, as the release check reads it', (t) => {
+  let recorded;
+  try {
+    recorded = provenance('HEAD');
+  } catch (error) {
+    if (/commit the harness/.test(error.message)) return t.skip('harness files have uncommitted changes');
+    throw error;
+  }
+  const git = (...args) => spawnSync('git', ['-C', join(import.meta.dirname, '..'), ...args], { encoding: 'utf8' }).stdout.trim();
+  assert.equal(recorded.skills_tree, git('rev-parse', 'HEAD:plugins/influxdb3-skills/skills'));
 });

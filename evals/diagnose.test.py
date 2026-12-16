@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/influxdb/application/examples/diagnose/diagnose.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "examples/application/diagnose/diagnose.py"
 
 
 class DiagnosticTests(unittest.TestCase):

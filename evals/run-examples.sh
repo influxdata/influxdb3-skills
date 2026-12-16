@@ -21,7 +21,7 @@ work=$(mktemp -d)
 OUT=${OUT:-$work/logs}
 DB="skills_examples_$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
 mkdir -p "$OUT"
-cp -R "$repo/skills/influxdb/application/examples/." "$work/"
+cp -R "$repo/examples/application/." "$work/"
 export INFLUXDB_DATABASE=$DB
 
 redact() { TOKEN=$INFLUXDB_TOKEN ADMIN=$INFLUXDB_ADMIN_TOKEN perl -pe 's/\Q$ENV{TOKEN}\E/<redacted>/g; s/\Q$ENV{ADMIN}\E/<redacted>/g; s/apiv3_[A-Za-z0-9+\/_=-]{12,}/<redacted>/g'; }

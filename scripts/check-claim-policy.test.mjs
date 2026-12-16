@@ -22,21 +22,21 @@ function fixture(t, files) {
 
 test('claim IDs are allowed in maintainer records and absent from runtime text', (t) => {
   const r = fixture(t, {
-    'skills/a/SKILL.md': 'Core 3.12.1 returns 500 before the first row.\n',
+    'plugins/influxdb3-skills/skills/a/SKILL.md': 'Core 3.12.1 returns 500 before the first row.\n',
     'CHANGELOG.md': 'Verified by claim-20261015-0107.\n',
     'docs/notes.md': 'See claim-20261015-0108.\n',
   });
   assert.equal(r.status, 0, r.stderr);
 });
 
-test('a claim ID anywhere under skills/ fails with file and line', (t) => {
-  const r = fixture(t, { 'skills/a/references/x.md': 'ok\nSee claim-20261015-0107.\n' });
+test('a claim ID anywhere under plugins/ fails with file and line', (t) => {
+  const r = fixture(t, { 'plugins/influxdb3-skills/skills/a/references/x.md': 'ok\nSee claim-20261015-0107.\n' });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /skills\/a\/references\/x\.md:2: claim ID in runtime text/);
 });
 
 test('research paths fail in any tracked file', (t) => {
-  for (const path of ['skills/a/SKILL.md', 'docs/x.md', '.github/pull_request_template.md']) {
+  for (const path of ['plugins/influxdb3-skills/skills/a/SKILL.md', 'docs/x.md', '.github/pull_request_template.md']) {
     const r = fixture(t, { [path]: 'Ledger: research/claims/2026-10-15-run/claims.yml\n' });
     assert.equal(r.status, 1, path);
     assert.match(r.stderr, new RegExp(`${path.replace(/[.]/g, '\\.')}:1: docs-tooling research path`));

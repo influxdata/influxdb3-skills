@@ -9,7 +9,7 @@
     {
       "name": "influxdb3-skills",
       "displayName": "InfluxDB 3",
-      "source": "./",
+      "source": "./plugins/influxdb3-skills",
       "description": "Write, query, and manage your data in InfluxDB 3",
       "homepage": "https://github.com/influxdata/influxdb3-skills"
     }

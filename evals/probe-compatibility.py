@@ -245,7 +245,7 @@ class Probe:
         scoped = json.loads(created["response_body"])["token"]
         self.secret_values.append(scoped)
         self.request("scoped-reader-ping-denied", "GET", "/ping", expected_status=403, auth_token=scoped)
-        script = pathlib.Path(__file__).resolve().parent.parent / "skills/influxdb3/examples/diagnose/diagnose.py"
+        script = pathlib.Path(__file__).resolve().parent.parent / "examples/application/diagnose/diagnose.py"
         environment = dict(os.environ, INFLUXDB_HOST=self.url, INFLUXDB_TOKEN=scoped,
                            INFLUXDB_DATABASE=database, PYTHON_DOTENV_DISABLED="1")
         command = ["uv", "run", "--quiet", "--with", "requests", "--with", "python-dotenv", "python", str(script)]

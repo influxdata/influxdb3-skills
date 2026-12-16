@@ -25,8 +25,8 @@ function fixture(t) {
   const commit = () => { git('add', '.'); git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'fixture'); };
   const run = (...args) => spawnSync(process.execPath, [command, ...args], { cwd: dir, encoding: 'utf8' });
   git('init', '-q');
-  write('skills/influxdb/SKILL.md', '---\nmetadata:\n  docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"\n---\nOriginal guidance\n');
-  write('plugin.json', '{"version":"0.7.2"}');
+  write('plugins/influxdb3-skills/skills/influxdb/SKILL.md', '---\nmetadata:\n  docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"\n---\nOriginal guidance\n');
+  write('plugins/influxdb3-skills/plugin.json', '{"version":"0.7.2"}');
   write('CHANGELOG.md', '# Changelog\n\n## [0.7.3] — Unreleased\n\n### Live-verified behavior corrections\n\n- Fixture correction. Claim claim-20261015-0107.\n');
   write('evals/prompts.jsonl', ['adversarial', 'negative', 'connect', 'plugins'].map((category) => JSON.stringify({ id: category, category, prompt: 'Original' })).join('\n'));
   commit();
@@ -40,7 +40,7 @@ test('unlabeled skill and prompt changes trigger full verification; process docs
   const unchanged = f.run('plan', '--base', f.base);
   assert.equal(unchanged.status, 0, unchanged.stderr);
   assert.equal(JSON.parse(unchanged.stdout).run, false);
-  f.write('skills/influxdb/SKILL.md', 'metadata:\n  docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"\nChanged guidance\n');
+  f.write('plugins/influxdb3-skills/skills/influxdb/SKILL.md', 'metadata:\n  docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"\nChanged guidance\n');
   f.commit();
   const changed = f.run('plan', '--base', f.base);
   assert.equal(changed.status, 0, changed.stderr);
@@ -53,13 +53,13 @@ test('unlabeled skill and prompt changes trigger full verification; process docs
 
 test('release verification checks version, exact evidence hashes, required cases, and both agents', (t) => {
   const f = fixture(t);
-  f.write('plugin.json', '{"version":"0.7.3"}');
+  f.write('plugins/influxdb3-skills/plugin.json', '{"version":"0.7.3"}');
   f.commit();
   const prompts = ['adversarial', 'negative', 'connect', 'plugins'].map((category) => ({ id: category, category }));
   const claude = { cases: prompts.map(({ id }) => ({ name: id, arms: { with: [true, true, true].map((passed) => ({ passed })) } })) };
   const codex = { model: 'fixed-answer-model', judgeModel: 'fixed-judge', effort: 'medium', judgeEffort: 'medium', verbosity: null,
     results: prompts.flatMap(({ id }) => [1, 2, 3].map((run) => ({ id, run, pass: true }))) };
-  const manifest = { release: 'v0.7.3', skills_tree: f.git('rev-parse', 'HEAD:skills'), prompts_blob: f.git('rev-parse', 'HEAD:evals/prompts.jsonl'),
+  const manifest = { release: 'v0.7.3', skills_tree: f.git('rev-parse', 'HEAD:plugins/influxdb3-skills/skills'), prompts_blob: f.git('rev-parse', 'HEAD:evals/prompts.jsonl'),
     required_cases: ['plugins'], review_record: 'docs/review.md',
   };
   f.write('docs/review.md', 'Reviewed.\n');
@@ -121,7 +121,7 @@ test('release verification checks version, exact evidence hashes, required cases
   const mismatch = save();
   assert.equal(mismatch.status, 1);
   assert.match(mismatch.stderr, /skills_tree/);
-  manifest.skills_tree = f.git('rev-parse', 'HEAD:skills');
+  manifest.skills_tree = f.git('rev-parse', 'HEAD:plugins/influxdb3-skills/skills');
   manifest.required_cases = ['does-not-exist'];
   assert.match(save().stderr, /unknown required case/);
   manifest.required_cases = ['plugins'];
@@ -162,11 +162,11 @@ test('release verification checks version, exact evidence hashes, required cases
 
 test('carried evidence keeps only unchanged cases that passed every run, outside adversarial and negative', (t) => {
   const f = fixture(t);
-  f.write('plugin.json', '{"version":"0.7.3"}');
+  f.write('plugins/influxdb3-skills/plugin.json', '{"version":"0.7.3"}');
   f.write('docs/review.md', 'Reviewed.\n');
   f.commit();
   const candidate = f.git('rev-parse', 'HEAD');
-  const hashes = (ref) => ({ skills_tree: f.git('rev-parse', `${ref}:skills`), prompts_blob: f.git('rev-parse', `${ref}:evals/prompts.jsonl`) });
+  const hashes = (ref) => ({ skills_tree: f.git('rev-parse', `${ref}:plugins/influxdb3-skills/skills`), prompts_blob: f.git('rev-parse', `${ref}:evals/prompts.jsonl`) });
   const settings = { runs: 3, model: 'm', judge: 'j', effort: 'medium', judge_effort: 'medium', cli_version: '1.0' };
   const codexSettings = { model: 'm', judgeModel: 'j', effort: 'medium', judgeEffort: 'medium', verbosity: null };
   const full = (agent, results, offset) => JSON.stringify(agent === 'claude'
@@ -175,7 +175,7 @@ test('carried evidence keeps only unchanged cases that passed every run, outside
     : { ...codexSettings, results: Object.entries(results).flatMap(([id, passes]) => passes.map((pass, i) => ({ id, run: i + 1, pass }))) });
   const all = [true, true, true];
   const carriedResults = { adversarial: all, negative: all, connect: all, plugins: [true, false, true] };
-  f.write('skills/influxdb/SKILL.md', '---\nmetadata:\n  docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"\n---\nFixed guidance\n');
+  f.write('plugins/influxdb3-skills/skills/influxdb/SKILL.md', '---\nmetadata:\n  docs_checked_against: "influxdb3-core 3.12.1, influxdb3-enterprise 3.12.1"\n---\nFixed guidance\n');
   f.commit();
   const save = (freshResults, carriedFrom = candidate) => {
     const manifest = { release: 'v0.7.3', ...hashes('HEAD'), required_cases: ['plugins', 'connect'], review_record: 'docs/review.md' };
@@ -231,11 +231,11 @@ test('a prompt-only change triggers verification and must be individually requir
 
 test('moving a skill reference out of skills still triggers verification', (t) => {
   const f = fixture(t);
-  f.write('skills/influxdb/references/example.md', 'Guidance\n');
+  f.write('plugins/influxdb3-skills/skills/influxdb/references/example.md', 'Guidance\n');
   f.commit();
   const base = f.git('rev-parse', 'HEAD');
   mkdirSync(join(f.dir, 'docs'));
-  renameSync(join(f.dir, 'skills/influxdb/references/example.md'), join(f.dir, 'docs/example.md'));
+  renameSync(join(f.dir, 'plugins/influxdb3-skills/skills/influxdb/references/example.md'), join(f.dir, 'docs/example.md'));
   f.commit();
   assert.equal(JSON.parse(f.run('plan', '--base', base).stdout).run, true);
 });
@@ -281,7 +281,7 @@ test('released evidence can only be replaced by the exact runs recomputed from i
 
 test('release verification rejects Live-verified changelog lines without a claim ID', (t) => {
   const f = fixture(t);
-  f.write('plugin.json', '{"version":"0.7.3"}');
+  f.write('plugins/influxdb3-skills/plugin.json', '{"version":"0.7.3"}');
   f.write('CHANGELOG.md', '## [0.7.3] — Unreleased\n\n### Live-verified behavior corrections\n\n- Cited. claim-20261015-0107\n- Uncited correction.\n');
   f.commit();
   const r = f.run('verify', '--base', f.base);

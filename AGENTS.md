@@ -18,3 +18,11 @@ This repository uses plain Git hooks in `.githooks/`. Enable them with `git conf
 Don't install prek, Lefthook, or pre-commit in this repository.
 Don't add or remove files in `.git/hooks` unless the user asks.
 CI runs the same checks, so a missing hook doesn't let a bad change merge.
+
+### Layout
+
+The plugin that installers copy and the Claude plugin directory scans is `plugins/influxdb3-skills/`. It holds only Markdown, text, JSON, YAML, and images, with any code inside fenced code blocks.
+Runnable examples go in `examples/`, outside the plugin, where CI runs them.
+`examples/plugin-pages.json` lists the examples the skill uses. `node scripts/sync-example-pages.mjs --write` builds a page for each one under the skill's `examples/` folders, with each file in a fenced block.
+Edit the files in `examples/`, never the built pages, then rebuild. Link to the built pages from the skill.
+`node scripts/check-plugin-folder.mjs` enforces these rules, and `node scripts/sync-example-pages.mjs` fails when a page differs from its sources. The pre-commit hook and CI run both.

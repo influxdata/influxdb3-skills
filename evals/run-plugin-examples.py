@@ -26,7 +26,7 @@ import uuid
 
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-EXAMPLES = ROOT / "skills/influxdb/processing/examples"
+EXAMPLES = ROOT / "examples/processing"
 PRODUCTS = {
     "core": ("http://127.0.0.1:8282", "influxdb3-core"),
     "enterprise": ("http://127.0.0.1:8181", "influxdb3-enterprise"),
