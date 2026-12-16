@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { checkPluginFolder, markdownProblems, PLUGIN_DIR } from './check-plugin-folder.mjs';
+import { checkPluginFolder, markdownProblems, mcpProblems, PLUGIN_DIR } from './check-plugin-folder.mjs';
 
 const manifest = { name: 'influxdb3-skills', version: '1.0.0', description: 'd', license: 'MIT' };
 const readme = `${'word '.repeat(40)}\n`;
@@ -68,5 +68,30 @@ test('fenced code, list continuations and tables are not code outside fences', (
   assert.deepEqual(markdownProblems('```\nx\n```\n\n```sh\n$ ls\n```\n'), [
     [1, 'fenced code block names no language'],
     [6, 'shell prompt ($) in a shell block'],
+  ]);
+});
+
+test('plugin text that adds an MCP server or gives its address fails', (t) => {
+  const failures = checkPluginFolder(fixture(t, {
+    [`${PLUGIN_DIR}/skills/a/references/docs.md`]: [
+      'Use the docs MCP server if it\'s connected.',
+      'Otherwise, recommend the MCP server to the developer.',
+      'Its endpoint is `https://docs.mcp.example.com`.',
+      'Setup: https://docs.example.com/platform/mcp/server/.',
+      '',
+    ].join('\n'),
+  }));
+  const file = `${PLUGIN_DIR}/skills/a/references/docs.md`;
+  assert.deepEqual(failures, [
+    `${file}:2: tells the reader to add an MCP server the plugin doesn't declare`,
+    `${file}:3: gives an MCP server address`,
+    `${file}:4: gives an MCP server address`,
+  ]);
+});
+
+test('mcpProblems allows a server that is used only when connected', () => {
+  assert.deepEqual(mcpProblems('Use the MCP server if it\'s connected.\nThis skill doesn\'t require an MCP server.\n'), []);
+  assert.deepEqual(mcpProblems('Run `claude mcp add docs https://x`.\n'), [
+    [1, 'tells the reader to add an MCP server the plugin doesn\'t declare'],
   ]);
 });

@@ -5,6 +5,8 @@
 // The directory accepts Markdown, text, JSON, YAML and a few image types, with
 // code only inside fenced code blocks, and at most 500 KiB of non-image files.
 // Every fence names a language, and shell blocks hold no `$ ` prompts.
+// The plugin declares no MCP server, so its text may use one only if it's
+// already connected: it never tells the reader to add one or gives an address.
 // Example code and tooling live outside the plugin folder.
 //
 //   node scripts/check-plugin-folder.mjs [root]
@@ -22,6 +24,20 @@ const SHARED_FIELDS = ['name', 'version', 'description', 'author', 'homepage', '
 const CODE_LINE = /^(#!|\$ |(curl|influxdb3|docker|pip|pip3|sudo|npm|python3?|uv|uvx) |(import|from) [\w.]+|def \w+\(|(SELECT|INSERT|CREATE|DELETE|UPDATE) )/;
 const FENCE = /^\s*(```|~~~)(.*)$/;
 const SHELL = new Set(['sh', 'bash', 'shell', 'zsh']);
+const MCP_ADD_STEP = /\b(add|install|recommend|set up|configure|connect)\b[^.]*\bMCP\b|\bmcp add\b|mcpServers|\.mcp\.json/i;
+const MCP_ADDRESS = /https?:\/\/[^\s)`>]*\bmcp\b/i;
+
+// Return [line, problem] pairs for a step that adds an MCP server and for an
+// MCP server address. The directory refuses both when the plugin doesn't
+// declare the server.
+export function mcpProblems(text) {
+  const problems = [];
+  text.split('\n').forEach((line, i) => {
+    if (MCP_ADD_STEP.test(line)) problems.push([i + 1, "tells the reader to add an MCP server the plugin doesn't declare"]);
+    if (MCP_ADDRESS.test(line)) problems.push([i + 1, 'gives an MCP server address']);
+  });
+  return problems;
+}
 
 // Return [line, problem] pairs for code outside a fence, a fence that names no
 // language, and a shell prompt inside a shell block.
@@ -69,6 +85,7 @@ export function checkPluginFolder(root) {
     const text = bytes.toString('utf8');
     if (bytes.includes(0) || !Buffer.from(text, 'utf8').equals(bytes)) failures.push(`${file}: save as UTF-8 text with no NUL bytes`);
     if (text.startsWith('#!')) failures.push(`${file}: starts with #!`);
+    for (const [line, problem] of mcpProblems(text)) failures.push(`${file}:${line}: ${problem}`);
     if (ext === '.md') {
       for (const [line, problem] of markdownProblems(text)) failures.push(`${file}:${line}: ${problem}`);
     }
