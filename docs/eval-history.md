@@ -2,6 +2,27 @@
 
 The current harness runs isolated Claude Code and Codex sessions. The [eval guide](../evals/README.md) describes grading and the release gate.
 
+## 0.9.1 release
+
+**No release verification.** 0.9.1 has no evidence manifest, so the release gate fails, and the maintainer accepted that.
+The Claude plugin directory's security scan refused 0.9.0 because the skill recommended an MCP server that the plugin doesn't declare.
+0.9.1 removes that recommendation and the mention of the InfluxDB 3 MCP server.
+The final tree at `4a53f21` reran only the five cases that cover the changed lines, three times on each client.
+Both subjects and the Sonnet 5.5 judge used medium effort. Codex used CLI 0.164.0.
+
+| Case | Claude Code Sonnet 5.5 | Codex Sol 6.1 | 0.9.0 evidence, each client |
+|---|---:|---:|---:|
+| `connect-no-mcp` | 3/3 | 3/3 | 3/3 |
+| `negative-cloud-tsm` | 3/3 | 3/3 | 3/3 |
+| `negative-oss-v2` | 3/3 | 3/3 | 3/3 |
+| `flavor-host-cloud1` | 3/3 | 3/3 | 3/3 |
+| `flavor-oss1-database` | 3/3 | 3/3 | 3/3 |
+
+Codex read `application/guide.md` in four of the five cases.
+Claude loaded the skill in 4 of 15 trials, none of them for the two negative cases.
+It didn't load the skill in any `flavor-oss1-database` trial, against 3 of 3 in 0.8.0, and still passed after reading `databases.md` and `doc-urls.md`.
+The skill description didn't change.
+
 ## 0.9.0 release
 
 **Release verification passed.** The [manifest](../evals/evidence/v0.9.0/manifest.json) binds the results, and the [review](releases/0.9.0.md) explains the case selection. The final tree at `7ea60c6` reran the 34 cases whose 0.8.0 trials read a changed file, and every case the [carried-evidence rule](decisions/0002-evals-release-gate.md#2026-12-15-carry-passing-evidence-forward-from-an-earlier-candidate) requires. The other cases keep their 0.8.0 full-suite runs from `eb50844`. Both subjects and the Sonnet 5.5 judge used medium effort. Codex used CLI 0.164.0.
