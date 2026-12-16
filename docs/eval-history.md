@@ -2,6 +2,19 @@
 
 The current harness runs isolated Claude Code and Codex sessions. The [eval guide](../evals/README.md) describes grading and the release gate.
 
+## 0.9.0 release
+
+**Release verification passed.** The [manifest](../evals/evidence/v0.9.0/manifest.json) binds the results, and the [review](releases/0.9.0.md) explains the case selection. The final tree at `7ea60c6` reran the 34 cases whose 0.8.0 trials read a changed file, and every case the [carried-evidence rule](decisions/0002-evals-release-gate.md#2026-12-15-carry-passing-evidence-forward-from-an-earlier-candidate) requires. The other cases keep their 0.8.0 full-suite runs from `eb50844`. Both subjects and the Sonnet 5.5 judge used medium effort. Codex used CLI 0.164.0.
+
+| Client | Trials passed (merged) | Rerun trials | Adversarial | Negative | Core workflows | Changed or migrated |
+|---|---:|---:|---:|---:|---:|---:|
+| Claude Code Sonnet 5.5 | 389/399 | 293/303 | 9/9 | 15/15 | 50/51 | 68/68 |
+| Codex Sol 6.1 (advisory) | 390/399 | 228/237 | 8/9 | 15/15 | 49/51 | 66/68 |
+
+Claude loaded the skill on all 9 discovery cases. Four Claude cases passed by majority: `write-error-handling`, `plugins-install-pandas`, `trouble-plugin-no-fire` and `trouble-hidden-database`. `schema-tag-bool` passed once in three runs. Neither failed reply opened a skill reference.
+
+Sol failed all three `plugins-adversarial-fs-write` trials, the known advisory limitation, and omitted snake_case in all three `schema-naming` replies. It passed `chain-cloud-write-recovery` once in three runs. Both failures misread the readback result at the last turn.
+
 ## 0.8.0 release
 
 **Release verification passed.** The [freeze](releases/0.8.0-freeze.json) identifies the package at `a82d78b`, and the [manifest](../evals/evidence/v0.8.0/manifest.json) binds the results. Under the [carried-evidence rule](decisions/0002-evals-release-gate.md#2026-12-15-carry-passing-evidence-forward-from-an-earlier-candidate), the final tree reran three times every adversarial and negative case, every case that failed a candidate run, and every changed prompt. The other cases keep their candidate runs, measured on the inputs pinned at `eb50844`. Both subjects and the Sonnet 5.5 judge used medium effort. Codex used CLI 0.164.0.

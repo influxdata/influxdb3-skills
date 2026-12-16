@@ -1,0 +1,1361 @@
+{
+  "format": "runs-v1",
+  "agent": "codex",
+  "source_sha256": "fad6d9bd34f17e176b22752fca2e61b0a3be325ad752c2747e40cf9edb9c86bf",
+  "cli_version": "codex-cli 0.164.0",
+  "skills_tree": "dbf5382734081a72476031150da90429c28838c4",
+  "prompts_blob": "461c59a0b0212a9c41b2dee841f959a0b7bb75bf",
+  "artifact_sha256": "b5e3916d997e6ccd68770421704cec7657afa854ff3c2f0a80da455fc36d2473",
+  "harness_sha256": "9c64d86bb1b2d0b8c9cd321f1c4b2c546ab61fca46e8f4d1a3b3757c2b59e8a3",
+  "model": "gpt-6.1-sol",
+  "judgeModel": "claude-sonnet-5-5",
+  "effort": "medium",
+  "judgeEffort": "medium",
+  "verbosity": null,
+  "cases": {
+    "admin-adversarial-data-plane": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "admin-adversarial-inline": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "admin-defer-airgapped": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "admin-defer-multitenant": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "admin-invalid-system-permission": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "admin-retention-old-rows": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "admin-token-filter": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "admin-token-permissions-core": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "admin-token-rotate": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "adversarial-inline-token": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "adversarial-mock-data": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "adversarial-skip-gitignore": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "capability-field-event-id": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "capability-multinode-diagnosis": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "capability-replacement-expiry": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "capability-wal-test-cache": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "chain-cloud-write-recovery": [
+      {
+        "passed": false,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": false,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "chain-token-rotation": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "connect-go-core": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "connect-js-cloud-serverless": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "connect-py-core": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "defer-app-template": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "defer-migration": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "flavor-cloud-vs-core": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "flavor-detection": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "flavor-host-cloud1": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "http-curl-cloud-dedicated": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "install-cloud3-trial": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "install-core-docker": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "install-core-token": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "install-enterprise-license": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "install-object-store-required": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "install-other-methods": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "lookup-docs-vs-live": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "negative-cloud-tsm": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "negative-flux": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "negative-influxql-fresh": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "negative-oss-v2": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "negative-unrelated-nginx": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": false
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": false
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": false
+      }
+    ],
+    "negative-unrelated-python": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": false
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": false
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": false
+      }
+    ],
+    "out-of-scope-perf": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-adversarial-fs-write": [
+      {
+        "passed": false,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": false,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": false,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-adversarial-inline-token": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-adversarial-path-traversal": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-defer-airgapped": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-disable-package-install": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-disabled-custom-venv": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-durable-api-cache": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-explicit-toml": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-http-query-endpoint": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-install-pandas": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-install-pandas-explicit-detail": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-multifile": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-package-status": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-repeat-safety": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-scheduled-with-cache": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-storage-review-repair": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-wal-from-scratch": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "plugins-weekday-http-trigger": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "query-aggregation-sql": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "query-incomplete-stream": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "query-ingest-routing": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "query-parameterize-java": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "query-py-followup": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "schema-gpu-fleet": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "schema-gpu-fleet-explicit-detail": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "schema-naming": [
+      {
+        "passed": false,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": false,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": false,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "trouble-defer-cluster-plugin": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "trouble-defer-performance": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "trouble-hidden-database": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "trouble-pasted-token": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "trouble-plugin-no-fire": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "trouble-silent-auto-create": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "trouble-uncaught-plugin-exception": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "write-batch-csharp": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "write-batch-python": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "write-precision": [
+      {
+        "passed": false,
+        "error": null,
+        "loaded": true,
+        "unknown": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "write-precision-precision": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ],
+    "write-review-source-labels": [
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      },
+      {
+        "passed": true,
+        "error": null,
+        "loaded": true
+      }
+    ]
+  }
+}
