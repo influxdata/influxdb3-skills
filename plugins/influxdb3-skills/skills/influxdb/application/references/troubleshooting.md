@@ -231,7 +231,7 @@ Use `db:my_db:read,write` for read/write access to that database. System permiss
 
 On Core and Enterprise 3.12.3, retention filters rows at query time. After a successful change from 30 days to 7 days, query the same database and table for known 2-day and 14-day readings. With seven-day retention in effect, only the 2-day reading should be visible. Physical cleanup can happen later.
 
-If the older row is still queryable, check the target host, database, stored event timestamp and effective retention period. On Enterprise, check whether the table has its own retention period. See [data retention](https://docs.influxdata.com/influxdb3/enterprise/reference/internals/data-retention/).
+If the older row is still queryable, check the target host, database, stored event timestamp and effective retention period. On Enterprise, check whether the table has its own retention period. On Enterprise with the Parquet storage engine (not the upgraded storage engine), versions before 3.12.4, and 3.11 versions before 3.11.11, can still return expired rows from a Parquet file that holds rows on both sides of the cutoff. Upgrade, or add a lower bound on `time` that matches the effective cutoff to the query. The filter doesn't delete data. See [data retention](https://docs.influxdata.com/influxdb3/enterprise/reference/internals/data-retention/).
 
 ### Orphan databases / tokens after a script crash
 
